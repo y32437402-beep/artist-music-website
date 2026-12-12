@@ -197,7 +197,7 @@ function SongDetailPage() {
         <div className="hero-bottom-note"><span>SCROLL TO EXPLORE</span><span className="scroll-line" /></div>
       </section>
 
-      <audio key={song.slug} ref={audioRef} src={song.audio} preload="metadata" />
+      <audio ref={audioRef} src={song.audio} preload="metadata" />
 
       <div className="song-lower-content">
         <section className="song-details-section">

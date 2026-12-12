@@ -160,9 +160,9 @@ function SongDetailPage() {
     <main className="song-page">
       <section className="song-hero">
         <AudioReactiveScene audioRef={audioRef} playing={playing} onTogglePlayback={togglePlayback} trackKey={song.slug} />
+        <button className="codepen-play-button" onClick={togglePlayback} aria-label={playing ? "Stop audio" : "Play audio"}>{playing ? "STOP" : "PLAY"}</button>
         <div className="hero-shade" />
         <div className="hero-control-row">
-          <button className="codepen-play-button" onClick={togglePlayback} aria-label={playing ? "Stop audio" : "Play audio"}>{playing ? "STOP" : "PLAY"}</button>
           <span className="eyebrow">NOW PLAYING</span>
           <span className="hero-track-index">KOSIKK / AUDIO TEST</span>
         </div>

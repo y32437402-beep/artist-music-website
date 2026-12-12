@@ -180,3 +180,60 @@ button, input { font: inherit; }
   .song-details-section { display: flex; flex-direction: column; align-items: stretch; gap: 34px; }
   .song-cover-card { order: -1; width: min(100%, 440px); margin: 0 auto; }
 }
+
+
+/* Full-screen shader presentation: moving film grain, FPS and desktop cursor. */
+.song-hero { cursor: none; }
+.song-hero::after {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: .14;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: film-grain-shift .3s steps(5) infinite;
+}
+@keyframes film-grain-shift {
+  0% { transform: translate(0,0); }
+  20% { transform: translate(-2%,1%); }
+  40% { transform: translate(1%,-2%); }
+  60% { transform: translate(2%,2%); }
+  80% { transform: translate(-1%,2%); }
+  100% { transform: translate(1%,0); }
+}
+.hero-control-row, .hero-title-block, .hero-player-wrap, .hero-bottom-note { z-index: 4; }
+.visualizer-fps {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 6;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: rgba(255,255,255,.82);
+  background: rgba(0,0,0,.42);
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: .04em;
+  pointer-events: none;
+}
+.visualizer-cursor {
+  position: fixed;
+  left: -40px;
+  top: -40px;
+  z-index: 9999;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.55);
+  transform: translate(-50%,-50%);
+  mix-blend-mode: difference;
+  pointer-events: none;
+  transition: width .2s ease, height .2s ease;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .song-hero { cursor: auto; }
+  .visualizer-cursor { display: none; }
+  .song-hero::after { opacity: .11; }
+}

@@ -1,230 +1,112 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
+import { GUI } from 'dat.gui'
+import fragmentShader from '../shaders/musicReactive.frag?raw'
 
-const vertexShader = `
-varying vec2 vUv;
-void main(){ vUv=uv; gl_Position=vec4(position,1.0); }
-`
-
-const fragmentShader = `
-precision highp float;
-varying vec2 vUv;
-uniform vec2 uResolution;
-uniform vec2 uMouse;
-uniform float uTime;
-uniform float uBass;
-uniform float uMid;
-uniform float uHigh;
-uniform float uKick;
-uniform float uBeat;
-uniform float uPlaying;
-
-float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123); }
-float glowLine(float d,float w){ return exp(-pow(d/max(w,0.0001),2.0)); }
-float disc(vec2 p,vec2 c,float r){ return 1.0-smoothstep(r*0.25,r,length(p-c)); }
-
-void main(){
-  vec2 uv=vUv;
-  vec2 p=uv;
-  p.x*=uResolution.x/max(uResolution.y,1.0);
-  float t=uTime;
-  float active=smoothstep(0.02,0.85,uPlaying);
-  float bass=pow(clamp(uBass,0.0,1.0),1.25)*active;
-  float mid=pow(clamp(uMid,0.0,1.0),1.2)*active;
-  float high=pow(clamp(uHigh,0.0,1.0),1.15)*active;
-  float kick=clamp(uKick,0.0,1.0)*active;
-  vec3 bg=mix(vec3(40.0,20.0,10.0),vec3(20.0,10.0,5.0),clamp(uv.y*1.65,0.0,1.0))/255.0;
-  bg+=vec3(0.045,0.018,0.006)*exp(-length((uv-0.5)*vec2(1.0,1.4))*3.0);
-  bg+=vec3(0.018,0.006,0.002)*exp(-length((uv-0.5)*vec2(0.7,2.2))*2.0);
-  float idle=0.009*sin(p.x*4.5+t*0.22);
-  float speed=mix(0.1,1.0,active);
-  float bp=bass*bass*0.4, mp=mid*mid*0.5, hp=high*high*0.4, kp=kick*kick*0.9;
-  float bounce=uBeat*0.15*active;
-  float amp=mix(idle,0.012+0.035*bp+0.055*kp,active);
-  float harmonic=active*(0.045*sin(p.x*44.0-t*1.8)*bp+0.035*sin(p.x*72.6+t*2.1)*mp+0.024*sin(p.x*112.2-t*2.7)*hp);
-  float base=0.5+0.012*sin(p.x*6.25+t*speed);
-  float travel=kick*0.035*sin(15.0*(p.x-t*0.5));
-  float a=base+amp*sin(88.0*p.x-t*(1.5*speed+bp*5.0+kp*5.0))+harmonic+travel-bounce;
-  float b=0.5+idle*0.8+amp*0.72*sin(110.0*p.x+t*(2.0*speed+mp*6.0))*sin(t*2.0*speed)-harmonic*0.8-bounce*0.5+mp*0.018*sin(p.x*15.0-t*1.5);
-  float c=0.5+idle*1.2+amp*0.55*sin(132.0*p.x+t*(2.5*speed+hp*8.0))*sin((t+0.1)*2.5*speed)-harmonic*0.45-bounce*0.3+hp*0.012*sin(p.x*20.0-t);
-  float aa=max(1.5/max(uResolution.y,1.0),0.0012);
-  float ga=glowLine(uv.y-a,aa*(1.3+bp*2.0+kp*2.0));
-  float gb=glowLine(uv.y-b,aa*(1.0+mp*1.5));
-  float gc=glowLine(uv.y-c,aa*(0.9+hp*1.3));
-  vec3 gold=mix(vec3(1.0,0.78,0.0),vec3(1.0,0.88,0.34),kick*0.55);
-  vec3 coral=vec3(1.0,0.39,0.39);
-  vec3 amber=vec3(1.0,0.59,0.2);
-  vec3 color=bg;
-  color+=mix(gold,vec3(1.0,0.32,0.0),clamp(abs(uv.y-a)*15.0,0.0,1.0))*ga*(0.7+0.5*bp+0.7*kp);
-  color+=mix(coral,vec3(0.78,0.18,0.18),clamp(abs(uv.y-b)*13.0,0.0,1.0))*gb*(0.56+0.35*mp);
-  color+=mix(amber,vec3(0.78,0.39,0.0),clamp(abs(uv.y-c)*12.0,0.0,1.0))*gc*(0.5+0.35*hp);
-  float ax=0.2+0.1*sin(t*0.2*speed)*mp;
-  float bx=0.8-0.1*sin(t*0.3*speed)*mp;
-  float cx=0.5+0.15*sin(t*0.4*speed)*hp;
-  color+=gold*disc(uv,vec2(ax,a),0.012+bp*0.012+kick*0.015)*(0.75+kick*0.9);
-  color+=coral*disc(uv,vec2(bx,b),0.009+mp*0.009)*0.65;
-  color+=amber*disc(uv,vec2(cx,c),0.008+hp*0.008)*0.6;
-  float halo=exp(-abs(length((uv-0.5)*vec2(1.0,1.4))-(0.08+mod(t*0.34,0.42)))*42.0);
-  color+=vec3(1.0,0.64,0.2)*halo*kick*0.12;
-  color+=vec3(1.0,0.72,0.36)*exp(-abs(uv.y-0.5)*6.0)*(0.012+bp*0.035);
-  color+=vec3(1.0,0.48,0.12)*exp(-length((uv-uMouse)*vec2(1.0,1.4))*9.0)*0.035;
-  float grain=(hash(floor(gl_FragCoord.xy)+floor(t*120.0))-0.5)*0.075;
-  color+=grain*(vec3(1.0)-color);
-  float vignette=1.0-smoothstep(0.18,0.88,length((uv-0.5)*vec2(0.92,1.08)));
-  color*=0.7+vignette*0.3;
-  gl_FragColor=vec4(color,1.0);
+const vertexShader = 'varying vec2 vUv;\nvoid main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}'
+const initial = {
+  baseSpeed:1,idleSpeed:.1,bassReactivity:.4,midReactivity:.5,highReactivity:.4,
+  kickReactivity:.6,bounceIntensity:.15,waveIntensity:.08,waveComplexity:2.2,rippleIntensity:.25,
+  lineThickness:1.8,lineStraightness:2.53,idleWaveHeight:.01,transitionSmoothness:.03,
+  colorPreset:'Warm',bgColorDown:[40,20,10],bgColorUp:[20,10,5],
+  color1In:[255,200,0],color1Out:[255,100,0],color2In:[255,100,100],color2Out:[200,50,50],
+  color3In:[255,150,50],color3Out:[200,100,0],enableGrain:true,grainIntensity:.075,
+  grainSpeed:2,grainMean:0,grainVariance:.5,grainBlendMode:'Addition',showGui:true,showDebug:false
 }
-`
-
-export default function AudioReactiveScene({ audioRef, playing, trackKey }) {
-  const hostRef=useRef(null)
-  const analyserRef=useRef(null)
-  const sourceRef=useRef(null)
-  const contextRef=useRef(null)
-  const playingRef=useRef(playing)
-  const frequencyDataRef=useRef(null)
-  const fpsRef=useRef(null)
-  const cursorRef=useRef(null)
-
-  useEffect(()=>{ playingRef.current=playing },[playing])
-
-  useEffect(()=>{
-    const host=hostRef.current
-    if(!host) return
-    let renderer, frame=0, resizeObserver, disposed=false
-    let lastFpsTime=performance.now(), frameCount=0
-    let smoothBass=0, smoothMid=0, smoothHigh=0, kick=0, previousBass=0, lastKick=0, kickHistory=[], kickImpact=0
-    const clock=new THREE.Clock()
-    const audio=audioRef.current
-    try {
-      renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75))
-      renderer.setSize(host.clientWidth||window.innerWidth,host.clientHeight||window.innerHeight)
-      renderer.outputColorSpace=THREE.SRGBColorSpace
-      host.appendChild(renderer.domElement)
-      const scene=new THREE.Scene()
-      const camera=new THREE.OrthographicCamera(-1,1,1,-1,0,1)
-      const material=new THREE.ShaderMaterial({
-        vertexShader,fragmentShader,
-        uniforms:{
-          uResolution:{value:new THREE.Vector2(host.clientWidth||window.innerWidth,host.clientHeight||window.innerHeight)},
-          uMouse:{value:new THREE.Vector2(0.5,0.5)},uTime:{value:0},
-          uBass:{value:0},uMid:{value:0},uHigh:{value:0},uKick:{value:0},uBeat:{value:0},uPlaying:{value:0}
-        }
-      })
-      const plane=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material)
-      scene.add(plane)
-      const resize=()=>{
-        if(!renderer||disposed)return
-        const w=host.clientWidth||window.innerWidth,h=host.clientHeight||window.innerHeight
-        renderer.setSize(w,h,false);material.uniforms.uResolution.value.set(w,h)
-      }
-      resizeObserver=new ResizeObserver(resize);resizeObserver.observe(host)
-      window.addEventListener('resize',resize)
-      const onPointerMove=e=>{
-        material.uniforms.uMouse.value.set(e.clientX/Math.max(window.innerWidth,1),1-e.clientY/Math.max(window.innerHeight,1))
-        if(cursorRef.current){cursorRef.current.style.left=e.clientX+'px';cursorRef.current.style.top=e.clientY+'px'}
-      }
-      window.addEventListener('pointermove',onPointerMove,{passive:true})
-      const connectAudio=async()=>{
-        if(!audio||disposed)return
-        const AudioContextClass=window.AudioContext||window.webkitAudioContext
-        if(!AudioContextClass)return
-        if(!contextRef.current)contextRef.current=new AudioContextClass()
-        if(!sourceRef.current){
-          const analyser=contextRef.current.createAnalyser()
-          analyser.fftSize=1024;analyser.minDecibels=-88;analyser.maxDecibels=-18;analyser.smoothingTimeConstant=0.72
-          sourceRef.current=contextRef.current.createMediaElementSource(audio)
-          sourceRef.current.connect(analyser);analyser.connect(contextRef.current.destination)
-          analyserRef.current=analyser;frequencyDataRef.current=new Uint8Array(analyser.frequencyBinCount)
-        }
-        await contextRef.current.resume()
-      }
-      const onPlay=()=>connectAudio().catch(()=>{})
-      if(audio)audio.addEventListener('play',onPlay)
-      if(playingRef.current)connectAudio().catch(()=>{})
-      const weightedAverage=(data,start,end)=>{
-        let sum=0,count=0,max=0
-        for(let i=start;i<Math.min(end,data.length);i++){
-          const value=data[i]/255
-          max=Math.max(max,value)
-          sum+=Math.pow(value,1.5)
-          count++
-        }
-        return count?(sum/count)*0.7+max*0.3:0
-      }
-      const render=()=>{
-        if(disposed)return
-        const time=clock.getElapsedTime(),u=material.uniforms
-        u.uTime.value=time
-        u.uPlaying.value+=((playingRef.current?1:0)-u.uPlaying.value)*0.035
-        const analyser=analyserRef.current,data=frequencyDataRef.current
-        if(analyser&&data&&audio&&!audio.paused){
-          analyser.getByteFrequencyData(data)
-          const sub=weightedAverage(data,1,4)
-          const kickBand=weightedAverage(data,4,9)
-          const bassBand=weightedAverage(data,9,20)
-          const lowMid=weightedAverage(data,20,40)
-          const midBand=weightedAverage(data,40,80)
-          const highMid=weightedAverage(data,80,160)
-          const highBand=weightedAverage(data,160,300)
-          const airBand=weightedAverage(data,300,500)
-          const bass=(kickBand*1.2+bassBand+sub*0.25)/2.45
-          const mid=(lowMid+midBand)/2
-          const high=(highMid+highBand+airBand)/3
-          const now=performance.now()
-          kickHistory.unshift(kickBand)
-          if(kickHistory.length>4)kickHistory.pop()
-          const recent=kickHistory.slice(1)
-          const recentAverage=recent.length?recent.reduce((sum,value)=>sum+value,0)/recent.length:0
-          const kickJump=kickBand-recentAverage
-          if(kickJump>0.06&&kickBand>0.15&&now-lastKick>150){
-            kick=Math.min(1,kickBand*2)
-            kickImpact=10
-            lastKick=now
-          }else{
-            kick*=0.8
-            if(kickImpact>0)kickImpact--
-          }
-          const bassTarget=Math.max(bass,kick*0.6)
-          smoothBass=bassTarget>smoothBass*1.1?smoothBass*0.3+bassTarget*0.7:smoothBass*0.85+bassTarget*0.15
-          smoothMid=mid>smoothMid*1.1?smoothMid*0.4+mid*0.6:smoothMid*0.8+mid*0.2
-          smoothHigh=high>smoothHigh*1.05?smoothHigh*0.5+high*0.5:smoothHigh*0.8+high*0.2
-          previousBass=smoothBass
-        }else{
-          smoothBass*=0.96;smoothMid*=0.96;smoothHigh*=0.96;kick*=0.8;kickImpact=0;kickHistory=[]
-        }
-        u.uBass.value+=(smoothBass-u.uBass.value)*0.2
-        u.uMid.value+=(smoothMid-u.uMid.value)*0.16
-        u.uHigh.value+=(smoothHigh-u.uHigh.value)*0.13
-        u.uKick.value+=(kick-u.uKick.value)*0.28
-        u.uBeat.value=Math.max(kick,u.uBeat.value*0.91)
-        renderer.render(scene,camera)
-        frameCount++
-        const now=performance.now()
-        if(now-lastFpsTime>=500){
-          if(fpsRef.current)fpsRef.current.textContent='FPS: '+Math.round(frameCount*1000/(now-lastFpsTime))
-          frameCount=0;lastFpsTime=now
-        }
-        frame=requestAnimationFrame(render)
-      }
-      render()
-      return ()=>{
-        disposed=true;cancelAnimationFrame(frame)
-        window.removeEventListener('resize',resize);window.removeEventListener('pointermove',onPointerMove)
-        if(audio)audio.removeEventListener('play',onPlay)
-        resizeObserver?.disconnect();plane.geometry.dispose();material.dispose();renderer?.dispose();renderer?.domElement.remove()
-      }
-    }catch(error){console.warn('Audio visualizer could not initialize:',error);renderer?.dispose();return undefined}
-  },[audioRef,trackKey])
-
-  useEffect(()=>{
-    if(playing&&contextRef.current?.state==='suspended')contextRef.current.resume().catch(()=>{})
-  },[playing])
-
-  return <>
-    <div className="audio-reactive-scene" ref={hostRef} aria-hidden="true"/>
-    <div className="visualizer-cursor" ref={cursorRef} aria-hidden="true"/>
-    <div className="visualizer-fps" ref={fpsRef}>FPS: 0</div>
-  </>
+const presets = {
+  Default:{bgColorDown:[51,25,25],bgColorUp:[25,25,51],color1In:[255,128,0],color1Out:[255,0,0],color2In:[0,128,255],color2Out:[0,0,255],color3In:[0,255,128],color3Out:[0,200,100]},
+  Neon:{bgColorDown:[10,10,20],bgColorUp:[5,5,15],color1In:[255,0,255],color1Out:[128,0,255],color2In:[0,255,255],color2Out:[0,128,255],color3In:[255,255,0],color3Out:[255,128,0]},
+  Warm:{bgColorDown:[40,20,10],bgColorUp:[20,10,5],color1In:[255,200,0],color1Out:[255,100,0],color2In:[255,100,100],color2Out:[200,50,50],color3In:[255,150,50],color3Out:[200,100,0]},
+  Cool:{bgColorDown:[10,20,30],bgColorUp:[5,10,20],color1In:[100,200,255],color1Out:[0,100,200],color2In:[100,255,200],color2Out:[0,150,100],color3In:[150,200,255],color3Out:[50,100,200]},
+  Monochrome:{bgColorDown:[10,10,10],bgColorUp:[20,20,20],color1In:[200,200,200],color1Out:[150,150,150],color2In:[255,255,255],color2Out:[100,100,100],color3In:[180,180,180],color3Out:[120,120,120]},
+  Cyberpunk:{bgColorDown:[20,0,40],bgColorUp:[0,20,40],color1In:[255,0,128],color1Out:[200,0,100],color2In:[0,255,128],color2Out:[0,200,100],color3In:[255,255,0],color3Out:[200,200,0]}
+}
+export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,trackKey}) {
+ const host=useRef(null),fps=useRef(null),cursor=useRef(null),debug=useRef(null),playingRef=useRef(playing),graph=useRef(null)
+ useEffect(()=>{playingRef.current=playing},[playing])
+ useEffect(()=>{
+  const root=host.current,audio=audioRef.current;if(!root)return
+  let renderer,material,geometry,gui,raf=0,disposed=false,transition=0,time=0,idle=0,frames=0,lastFps=performance.now()
+  let low=0,mid=0,high=0,kick=0,kickDetected=false,impact=0,lastKick=0,beatTime=0,beatInterval=0,beatPhase=0
+  const bands=Array(8).fill(0),histories=Array.from({length:8},()=>[])
+  const settings={...initial}
+  const uniforms={
+   iResolution:{value:new THREE.Vector2(1,1)},iTime:{value:0},iMouse:{value:new THREE.Vector2(.5,.5)},
+   lowFreq:{value:0},midFreq:{value:0},highFreq:{value:0},isPlaying:{value:false},transitionFactor:{value:0},
+   lineStraightness:{value:settings.lineStraightness},idleAnimation:{value:0},idleWaveHeight:{value:settings.idleWaveHeight},
+   kickEnergy:{value:0},beatPhase:{value:0},bounceEffect:{value:0},
+   baseSpeed:{value:settings.baseSpeed},idleSpeed:{value:settings.idleSpeed},bassReactivity:{value:settings.bassReactivity},
+   midReactivity:{value:settings.midReactivity},highReactivity:{value:settings.highReactivity},kickReactivity:{value:settings.kickReactivity},
+   bounceIntensity:{value:settings.bounceIntensity},waveIntensity:{value:settings.waveIntensity},waveComplexity:{value:settings.waveComplexity},
+   rippleIntensity:{value:settings.rippleIntensity},lineThickness:{value:settings.lineThickness},
+   enableGrain:{value:settings.enableGrain},grainIntensity:{value:settings.grainIntensity},grainSpeed:{value:settings.grainSpeed},
+   grainMean:{value:settings.grainMean},grainVariance:{value:settings.grainVariance},grainBlendMode:{value:0},
+   bgColorDown:{value:new THREE.Vector3()},bgColorUp:{value:new THREE.Vector3()},
+   color1In:{value:new THREE.Vector3()},color1Out:{value:new THREE.Vector3()},color2In:{value:new THREE.Vector3()},
+   color2Out:{value:new THREE.Vector3()},color3In:{value:new THREE.Vector3()},color3Out:{value:new THREE.Vector3()}
+  }
+  const colorKeys=['bgColorDown','bgColorUp','color1In','color1Out','color2In','color2Out','color3In','color3Out']
+  const updateColors=()=>colorKeys.forEach(k=>uniforms[k].value.set(...settings[k].map(v=>v/255)))
+  const applyPreset=name=>{const p=presets[name];if(!p)return;Object.keys(p).forEach(k=>settings[k]=[...p[k]]);settings.colorPreset=name;updateColors();if(gui)Object.values(gui.__folders).forEach(f=>f.__controllers.forEach(c=>c.updateDisplay()))}
+  try {
+   renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
+   renderer.setSize(root.clientWidth||window.innerWidth,root.clientHeight||window.innerHeight);root.appendChild(renderer.domElement)
+   const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);camera.position.z=1
+   material=new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms})
+   geometry=new THREE.PlaneGeometry(2,2);scene.add(new THREE.Mesh(geometry,material))
+   const resize=()=>{const w=root.clientWidth||window.innerWidth,h=root.clientHeight||window.innerHeight;renderer.setSize(w,h,false);uniforms.iResolution.value.set(w,h)}
+   const observer=new ResizeObserver(resize);observer.observe(root);resize()
+   const mouse=e=>{uniforms.iMouse.value.set(e.clientX,e.clientY);if(cursor.current){cursor.current.style.left=e.clientX+'px';cursor.current.style.top=e.clientY+'px'}}
+   window.addEventListener('mousemove',mouse,{passive:true})
+   updateColors()
+   gui=new GUI({width:300})
+   const add=(folder,key,min,max)=>folder.add(settings,key,min,max).onChange(v=>uniforms[key].value=v)
+   const animation=gui.addFolder('Animation');add(animation,'baseSpeed',.1,3);add(animation,'idleSpeed',.01,.5)
+   const audioFolder=gui.addFolder('Audio Reactivity');add(audioFolder,'bassReactivity',0,3);add(audioFolder,'midReactivity',0,3);add(audioFolder,'highReactivity',0,3)
+   const kickFolder=gui.addFolder('Kick/Beat Effects');add(kickFolder,'kickReactivity',0,3);add(kickFolder,'bounceIntensity',0,1);add(kickFolder,'rippleIntensity',0,2)
+   const trans=gui.addFolder('Transition Settings');add(trans,'idleWaveHeight',0,.1);trans.add(settings,'transitionSmoothness',.01,.1)
+   const visual=gui.addFolder('Visual Settings');add(visual,'waveIntensity',.01,1);add(visual,'waveComplexity',.5,3);add(visual,'lineThickness',.5,3);add(visual,'lineStraightness',.1,5)
+   const colors=gui.addFolder('Color Settings');colors.add(settings,'colorPreset',Object.keys(presets)).onChange(applyPreset);colorKeys.forEach(k=>colors.addColor(settings,k).onChange(updateColors));settings.resetColors=()=>applyPreset(settings.colorPreset);colors.add(settings,'resetColors')
+   const grain=gui.addFolder('Film Grain');grain.add(settings,'enableGrain').onChange(v=>uniforms.enableGrain.value=v);add(grain,'grainIntensity',0,.3);add(grain,'grainSpeed',.1,5);add(grain,'grainMean',-.5,.5);add(grain,'grainVariance',.1,1)
+   grain.add(settings,'grainBlendMode',['Addition','Screen','Overlay','Soft Light','Lighten-Only']).onChange(v=>uniforms.grainBlendMode.value=['Addition','Screen','Overlay','Soft Light','Lighten-Only'].indexOf(v))
+   const advanced=gui.addFolder('Advanced');advanced.add(settings,'showGui').onChange(v=>gui.domElement.style.display=v?'block':'none');advanced.add(settings,'showDebug').onChange(v=>debug.current.style.display=v?'block':'none')
+   gui.close();applyPreset('Warm');if(debug.current)debug.current.style.display='none'
+   const onKeys=e=>{if(e.code==='Space'&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();onTogglePlayback?.()}if(e.code==='KeyG'){settings.showGui=!settings.showGui;gui.domElement.style.display=settings.showGui?'block':'none'}if(e.code==='KeyD'){settings.showDebug=!settings.showDebug;debug.current.style.display=settings.showDebug?'block':'none'}}
+   window.addEventListener('keydown',onKeys)
+   const ensureAudio=async()=>{if(!audio||disposed)return;if(!graph.current){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const context=new C(),analyser=context.createAnalyser();analyser.fftSize=1024;const source=context.createMediaElementSource(audio);source.connect(analyser);analyser.connect(context.destination);graph.current={context,analyser,source,data:new Uint8Array(analyser.frequencyBinCount)}}await graph.current.context.resume()}
+   const onPlay=()=>ensureAudio().catch(e=>console.warn('Audio analyser unavailable',e));audio?.addEventListener('play',onPlay);if(playingRef.current)ensureAudio().catch(()=>{})
+   const average=array=>{if(!array.length)return 0;let sum=0,max=0;array.forEach(n=>{const v=n/255;max=Math.max(max,v);sum+=Math.pow(v,1.5)});return sum/array.length*.7+max*.3}
+   const updateAudio=()=>{
+    const g=graph.current;if(!playingRef.current||!g)return
+    g.analyser.getByteFrequencyData(g.data)
+    const ranges=[[1,4],[4,9],[9,20],[20,40],[40,80],[80,160],[160,300],[300,500]]
+    ranges.forEach(([a,b],i)=>{bands[i]=average(g.data.slice(a,b));histories[i].unshift(bands[i]);if(histories[i].length>4)histories[i].pop()})
+    const k=bands[1],history=histories[1].slice(1),recent=history.reduce((s,v)=>s+v,0)/(history.length||1),jump=k-recent,now=performance.now()
+    if(jump>.06&&k>.15&&(!kickDetected||now-lastKick>150)){kickDetected=true;kick=Math.min(1,k*2);impact=10;if(lastKick){const interval=now-lastKick;if(interval>200&&interval<2000)beatInterval=beatInterval*.7+interval*.3}lastKick=now;beatTime=0}
+    else{kick*=.8;if(kick<.05)kickDetected=false;if(impact>0)impact--}
+    if(beatInterval>0){beatTime+=16.67;beatPhase=beatTime%beatInterval/beatInterval}
+    let bounce=impact>0?Math.pow(impact/10,.6)*.03:0;bounce+=kick*.025
+    const b=(bands[1]*1.2+bands[2])/2.2;low=b>low*1.1?low*.3+b*.7:low*.85+b*.15
+    const m=(bands[3]+bands[4])/2;mid=m>mid*1.1?mid*.4+m*.6:mid*.8+m*.2
+    const h=(bands[5]+bands[6]+bands[7])/3;high=h>high*1.05?high*.5+h*.5:high*.8+h*.2
+    low=Math.max(low,kick*.6);uniforms.lowFreq.value=low;uniforms.midFreq.value=mid;uniforms.highFreq.value=high
+    uniforms.kickEnergy.value=kick;uniforms.beatPhase.value=beatPhase;uniforms.bounceEffect.value=bounce
+    if(settings.showDebug&&debug.current)debug.current.textContent='Transition '+transition.toFixed(2)+' | Kick '+kick.toFixed(2)+' | Bass '+low.toFixed(2)+' | Mid '+mid.toFixed(2)+' | High '+high.toFixed(2)
+   }
+   const animate=stamp=>{if(disposed)return;time+=.01;idle+=.01;uniforms.iTime.value=time;uniforms.idleAnimation.value=idle;uniforms.isPlaying.value=playingRef.current
+    if(playingRef.current&&transition<1)transition=Math.min(1,transition+settings.transitionSmoothness)
+    else if(!playingRef.current&&transition>0){transition=Math.max(0,transition-settings.transitionSmoothness);if(transition===0){low=mid=high=kick=0;uniforms.lowFreq.value=uniforms.midFreq.value=uniforms.highFreq.value=uniforms.kickEnergy.value=uniforms.bounceEffect.value=0}}
+    uniforms.transitionFactor.value=transition;updateAudio();renderer.render(scene,camera);frames++
+    if(stamp-lastFps>=1000){if(fps.current)fps.current.textContent='FPS: '+Math.round(frames*1000/(stamp-lastFps));frames=0;lastFps=stamp}
+    raf=requestAnimationFrame(animate)}
+   raf=requestAnimationFrame(animate)
+   return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('mousemove',mouse);window.removeEventListener('keydown',onKeys);audio?.removeEventListener('play',onPlay);gui?.destroy();if(graph.current){graph.current.source.disconnect();graph.current.analyser.disconnect();graph.current.context.close().catch(()=>{});graph.current=null}geometry?.dispose();material?.dispose();renderer?.dispose();renderer?.domElement.remove()}
+  } catch(error){console.error('Visualizer failed to initialize',error);renderer?.dispose()}
+ },[audioRef,onTogglePlayback,trackKey])
+ return <>
+  <div className="audio-reactive-scene" ref={host} aria-hidden="true"/>
+  <div className="visualizer-cursor" ref={cursor} aria-hidden="true"/>
+  <div className="visualizer-fps" ref={fps}>FPS: 0</div>
+  <div className="visualizer-debug" ref={debug}/>
+ </>
 }

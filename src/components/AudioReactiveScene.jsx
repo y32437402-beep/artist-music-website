@@ -72,7 +72,7 @@ const fragmentShader = `
 
     float grain = (hash(gl_FragCoord.xy + t * 40.0) - 0.5) * 0.035;
     color += grain;
-    float vignette = smoothstep(0.95, 0.18, length((uv - 0.5) * vec2(0.9, 1.05)));
+    float vignette = 1.0 - smoothstep(0.18, 0.95, length((uv - 0.5) * vec2(0.9, 1.05)));
     color *= 0.68 + vignette * 0.32;
 
     gl_FragColor = vec4(color, 1.0);

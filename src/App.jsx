@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Route, Routes, useParams } from 'react-router-dom'
+import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import AudioReactiveScene from './components/AudioReactiveScene.jsx'
 
 const songs = [
@@ -42,18 +42,39 @@ const songs = [
 ]
 
 function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = () => setMenuOpen(false)
+
   return (
-    <header className="site-header">
-      <Link className="wordmark" to="/">ARTIST<span>®</span></Link>
+    <header className={`site-header ${menuOpen ? 'menu-open' : ''}`}>
+      <Link className="wordmark" to="/" onClick={closeMenu}>ARTIST<span>®</span></Link>
+      <button
+        className="nav-toggle"
+        type="button"
+        aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen(open => !open)}
+      >
+        <span>{menuOpen ? 'CLOSE' : 'MENU'}</span>
+        <i aria-hidden="true"><b /><b /></i>
+      </button>
       <nav className="main-nav" aria-label="Main navigation">
-        <Link to="/">Home</Link>
-        <Link to="/about">About</Link>
-        <Link className="active" to="/music">Music</Link>
-        <Link to="/contact">Contact</Link>
+        <Link to="/" onClick={closeMenu}>Home</Link>
+        <Link to="/about" onClick={closeMenu}>About</Link>
+        <Link className="active" to="/music" onClick={closeMenu}>Music</Link>
+        <Link to="/contact" onClick={closeMenu}>Contact</Link>
       </nav>
       <span className="header-index">INDEPENDENT MUSIC</span>
     </header>
   )
+}
+
+function ScrollToTop() {
+  const location = useLocation()
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [location.pathname, location.search, location.hash])
+  return null
 }
 
 function MusicPage() {
@@ -159,18 +180,18 @@ function SongDetailPage() {
   return (
     <main className="song-page">
       <section className="song-hero">
+        <SiteHeader />
         <AudioReactiveScene audioRef={audioRef} playing={playing} onTogglePlayback={togglePlayback} trackKey={song.slug} />
         <button className="codepen-play-button" onClick={togglePlayback} aria-label={playing ? "Stop audio" : "Play audio"}>{playing ? "STOP" : "PLAY"}</button>
         <div className="hero-shade" />
         <div className="hero-control-row">
           <span className="eyebrow">NOW PLAYING</span>
-          <span className="hero-track-index">KOSIKK / AUDIO TEST</span>
+          <span className="hero-track-index">{song.artist}</span>
         </div>
         <div className="hero-title-block">
-          <p className="hero-kicker">Find beauty in the space between sound</p>
-          <h1>The art of<br />listening<span className="heading-dot">.</span></h1>
-          <p className="hero-artist">When you learn to see the invisible, you create the impossible</p>
-          <p className="hero-artist">Music by KOSIKK</p>
+          <p className="hero-kicker">THE ART OF LISTENING</p>
+          <h1>{song.title}<span className="heading-dot">.</span></h1>
+          <p className="hero-artist">{song.artist}</p>
         </div>
         <div className="hero-player-wrap">
           <div className="hero-player">
@@ -188,7 +209,7 @@ function SongDetailPage() {
           </div>
           {error && <p className="audio-error" role="status">{error}</p>}
         </div>
-        <div className="hero-bottom-note"><span>SCROLL TO EXPLORE</span><span className="scroll-line" /></div>
+        <div className="hero-bottom-note"><Link to="/music">← BACK TO TRACKS</Link><span className="scroll-line" /></div>
       </section>
 
       <audio ref={audioRef} src={song.audio} crossOrigin="anonymous" preload="metadata" loop />
@@ -247,6 +268,8 @@ function PlaceholderPage({ title }) {
 
 export default function App() {
   return (
+    <>
+    <ScrollToTop />
     <Routes>
       <Route path="/music" element={<MusicPage />} />
       <Route path="/music/:slug" element={<SongDetailPage />} />
@@ -254,5 +277,6 @@ export default function App() {
       <Route path="/contact" element={<PlaceholderPage title="Contact." />} />
       <Route path="*" element={<MusicPage />} />
     </Routes>
+    </>
   )
 }

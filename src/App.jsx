@@ -12,7 +12,7 @@ const songs = [
     description: 'Add the official description for this single in the song data.',
     lyrics: 'Lyrics will appear here when they are added.',
     cover: '',
-    audio: '/audio/track-01.mp3',
+    audio: 'https://assets.codepen.io/7558/kosikk-slow-motion.ogg',
     links: [],
   },
   {
@@ -24,7 +24,7 @@ const songs = [
     description: 'Add the official description for this single in the song data.',
     lyrics: 'Lyrics will appear here when they are added.',
     cover: '',
-    audio: '/audio/track-02.mp3',
+    audio: 'https://assets.codepen.io/7558/kosikk-slow-motion.ogg',
     links: [],
   },
   {
@@ -36,7 +36,7 @@ const songs = [
     description: 'Add the official description for this single in the song data.',
     lyrics: 'Lyrics will appear here when they are added.',
     cover: '',
-    audio: '/audio/track-03.mp3',
+    audio: 'https://assets.codepen.io/7558/kosikk-slow-motion.ogg',
     links: [],
   },
 ]
@@ -163,41 +163,35 @@ function SongDetailPage() {
         <div className="hero-shade" />
         <SiteHeader />
         <div className="hero-control-row">
-          <span className="eyebrow">NOW IN FOCUS / SINGLE</span>
-          <span className="hero-track-index">01 — 03</span>
+          <span className="eyebrow">NOW PLAYING</span>
+          <span className="hero-track-index">KOSIKK / AUDIO TEST</span>
         </div>
         <div className="hero-title-block">
-          <p className="hero-kicker">AN IMMERSIVE LISTENING EXPERIENCE</p>
-          <h1>{song.title}<span className="heading-dot">.</span></h1>
-          <p className="hero-artist">{song.artist}</p>
+          <p className="hero-kicker">Find beauty in the space between sound</p>
+          <h1>The art of<br />listening<span className="heading-dot">.</span></h1>
+          <p className="hero-artist">When you learn to see the invisible, you create the impossible</p>
+          <p className="hero-artist">Music by KOSIKK</p>
         </div>
         <div className="hero-player-wrap">
           <div className="hero-player">
-            <button className="play-button" onClick={togglePlayback} aria-label={playing ? 'Pause song' : 'Play song'}>
-              {playing ? 'Ⅱ' : '▶'}
+            <button
+              className="timeline-toggle"
+              onClick={togglePlayback}
+              aria-label={playing ? 'Pause audio' : 'Play audio'}
+              title={playing ? 'Pause' : 'Play'}
+            >
+              <span className="player-times"><span>{format(currentTime)}</span><span>{duration ? format(duration) : song.duration}</span></span>
+              <span className="timeline-track"><span className="timeline-progress" style={{ width: duration ? `${Math.min(100, (currentTime / duration) * 100)}%` : '0%' }} /></span>
+              <span className="timeline-hint">{playing ? 'PLAYING — CLICK TO PAUSE' : 'CLICK TO PLAY'}</span>
             </button>
-            <div className="player-track">
-              <div className="player-times"><span>{format(currentTime)}</span><span>{duration ? format(duration) : song.duration}</span></div>
-              <input
-                aria-label="Song progress"
-                type="range"
-                min="0"
-                max={duration || 100}
-                value={duration ? Math.min(currentTime, duration) : 0}
-                onChange={event => {
-                  if (audioRef.current && duration) audioRef.current.currentTime = Number(event.target.value)
-                }}
-              />
-            </div>
-            <span className="player-state">{playing ? 'PLAYING' : 'PLAY'}</span>
-            <a className="download-button" href={song.audio} download aria-label="Download track">↓ <span>DOWNLOAD</span></a>
+            <a className="download-button" href={song.audio} download="kosikk-slow-motion.ogg" aria-label="Download test audio">↓ <span>DOWNLOAD</span></a>
           </div>
           {error && <p className="audio-error" role="status">{error}</p>}
         </div>
         <div className="hero-bottom-note"><span>SCROLL TO EXPLORE</span><span className="scroll-line" /></div>
       </section>
 
-      <audio ref={audioRef} src={song.audio} preload="metadata" />
+      <audio ref={audioRef} src={song.audio} crossOrigin="anonymous" preload="metadata" />
 
       <div className="song-lower-content">
         <section className="song-details-section">

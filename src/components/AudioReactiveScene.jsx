@@ -22,8 +22,9 @@ const presets = {
   Cyberpunk:{bgColorDown:[20,0,40],bgColorUp:[0,20,40],color1In:[255,0,128],color1Out:[200,0,100],color2In:[0,255,128],color2Out:[0,200,100],color3In:[255,255,0],color3Out:[200,200,0]}
 }
 export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,trackKey}) {
- const host=useRef(null),fps=useRef(null),cursor=useRef(null),debug=useRef(null),playingRef=useRef(playing),graph=useRef(null)
+ const host=useRef(null),fps=useRef(null),cursor=useRef(null),debug=useRef(null),playingRef=useRef(playing),graph=useRef(null),toggleRef=useRef(onTogglePlayback)
  useEffect(()=>{playingRef.current=playing},[playing])
+ useEffect(()=>{toggleRef.current=onTogglePlayback},[onTogglePlayback])
  useEffect(()=>{
   const root=host.current,audio=audioRef.current;if(!root)return
   let renderer,material,geometry,gui,raf=0,disposed=false,transition=0,time=0,idle=0,frames=0,lastFps=performance.now()
@@ -71,7 +72,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
    grain.add(settings,'grainBlendMode',['Addition','Screen','Overlay','Soft Light','Lighten-Only']).onChange(v=>uniforms.grainBlendMode.value=['Addition','Screen','Overlay','Soft Light','Lighten-Only'].indexOf(v))
    const advanced=gui.addFolder('Advanced');advanced.add(settings,'showGui').onChange(v=>gui.domElement.style.display=v?'block':'none');advanced.add(settings,'showDebug').onChange(v=>debug.current.style.display=v?'block':'none')
    gui.close();applyPreset('Warm');if(debug.current)debug.current.style.display='none'
-   const onKeys=e=>{if(e.code==='Space'&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();onTogglePlayback?.()}if(e.code==='KeyG'){settings.showGui=!settings.showGui;gui.domElement.style.display=settings.showGui?'block':'none'}if(e.code==='KeyD'){settings.showDebug=!settings.showDebug;debug.current.style.display=settings.showDebug?'block':'none'}}
+   const onKeys=e=>{if(e.code==='Space'&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();toggleRef.current?.()}if(e.code==='KeyG'){settings.showGui=!settings.showGui;gui.domElement.style.display=settings.showGui?'block':'none'}if(e.code==='KeyD'){settings.showDebug=!settings.showDebug;debug.current.style.display=settings.showDebug?'block':'none'}}
    window.addEventListener('keydown',onKeys)
    const ensureAudio=async()=>{if(!audio||disposed)return;if(!graph.current){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const context=new C(),analyser=context.createAnalyser();analyser.fftSize=1024;const source=context.createMediaElementSource(audio);source.connect(analyser);analyser.connect(context.destination);graph.current={context,analyser,source,data:new Uint8Array(analyser.frequencyBinCount)}}await graph.current.context.resume()}
    const onPlay=()=>ensureAudio().catch(e=>console.warn('Audio analyser unavailable',e));audio?.addEventListener('play',onPlay);if(playingRef.current)ensureAudio().catch(()=>{})
@@ -102,7 +103,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
    raf=requestAnimationFrame(animate)
    return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('mousemove',mouse);window.removeEventListener('keydown',onKeys);audio?.removeEventListener('play',onPlay);gui?.destroy();if(graph.current){graph.current.source.disconnect();graph.current.analyser.disconnect();graph.current.context.close().catch(()=>{});graph.current=null}geometry?.dispose();material?.dispose();renderer?.dispose();renderer?.domElement.remove()}
   } catch(error){console.error('Visualizer failed to initialize',error);renderer?.dispose()}
- },[audioRef,onTogglePlayback,trackKey])
+ },[audioRef,trackKey])
  return <>
   <div className="audio-reactive-scene" ref={host} aria-hidden="true"/>
   <div className="visualizer-cursor" ref={cursor} aria-hidden="true"/>

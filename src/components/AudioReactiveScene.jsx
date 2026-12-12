@@ -93,7 +93,7 @@ export default function AudioReactiveScene({ audioRef, playing, trackKey }) {
     if(!host) return
     let renderer, frame=0, resizeObserver, disposed=false
     let lastFpsTime=performance.now(), frameCount=0
-    let smoothBass=0, smoothMid=0, smoothHigh=0, kick=0, previousBass=0, lastKick=0
+    let smoothBass=0, smoothMid=0, smoothHigh=0, kick=0, previousBass=0, lastKick=0, kickHistory=[], kickImpact=0
     const clock=new THREE.Clock()
     const audio=audioRef.current
     try {
@@ -133,7 +133,7 @@ export default function AudioReactiveScene({ audioRef, playing, trackKey }) {
         if(!contextRef.current)contextRef.current=new AudioContextClass()
         if(!sourceRef.current){
           const analyser=contextRef.current.createAnalyser()
-          analyser.fftSize=2048;analyser.minDecibels=-88;analyser.maxDecibels=-18;analyser.smoothingTimeConstant=0.72
+          analyser.fftSize=1024;analyser.minDecibels=-88;analyser.maxDecibels=-18;analyser.smoothingTimeConstant=0.72
           sourceRef.current=contextRef.current.createMediaElementSource(audio)
           sourceRef.current.connect(analyser);analyser.connect(contextRef.current.destination)
           analyserRef.current=analyser;frequencyDataRef.current=new Uint8Array(analyser.frequencyBinCount)
@@ -143,10 +143,15 @@ export default function AudioReactiveScene({ audioRef, playing, trackKey }) {
       const onPlay=()=>connectAudio().catch(()=>{})
       if(audio)audio.addEventListener('play',onPlay)
       if(playingRef.current)connectAudio().catch(()=>{})
-      const average=(data,start,end)=>{
-        let sum=0,count=0
-        for(let i=start;i<Math.min(end,data.length);i++){sum+=data[i]/255;count++}
-        return count?sum/count:0
+      const weightedAverage=(data,start,end)=>{
+        let sum=0,count=0,max=0
+        for(let i=start;i<Math.min(end,data.length);i++){
+          const value=data[i]/255
+          max=Math.max(max,value)
+          sum+=Math.pow(value,1.5)
+          count++
+        }
+        return count?(sum/count)*0.7+max*0.3:0
       }
       const render=()=>{
         if(disposed)return
@@ -156,12 +161,39 @@ export default function AudioReactiveScene({ audioRef, playing, trackKey }) {
         const analyser=analyserRef.current,data=frequencyDataRef.current
         if(analyser&&data&&audio&&!audio.paused){
           analyser.getByteFrequencyData(data)
-          const b=average(data,2,34),m=average(data,34,190),h=average(data,190,700)
-          smoothBass+=(b-smoothBass)*0.24;smoothMid+=(m-smoothMid)*0.18;smoothHigh+=(h-smoothHigh)*0.14
-          const rise=Math.max(0,smoothBass-previousBass),now=performance.now()/1000
-          if(rise>0.018&&smoothBass>0.045&&now-lastKick>0.19){kick=Math.min(1,kick+rise*12+smoothBass*0.35);lastKick=now}
-          previousBass=smoothBass;kick*=0.91
-        }else{smoothBass*=0.96;smoothMid*=0.96;smoothHigh*=0.96;kick*=0.92}
+          const sub=weightedAverage(data,1,4)
+          const kickBand=weightedAverage(data,4,9)
+          const bassBand=weightedAverage(data,9,20)
+          const lowMid=weightedAverage(data,20,40)
+          const midBand=weightedAverage(data,40,80)
+          const highMid=weightedAverage(data,80,160)
+          const highBand=weightedAverage(data,160,300)
+          const airBand=weightedAverage(data,300,500)
+          const bass=(kickBand*1.2+bassBand+sub*0.25)/2.45
+          const mid=(lowMid+midBand)/2
+          const high=(highMid+highBand+airBand)/3
+          const now=performance.now()
+          kickHistory.unshift(kickBand)
+          if(kickHistory.length>4)kickHistory.pop()
+          const recent=kickHistory.slice(1)
+          const recentAverage=recent.length?recent.reduce((sum,value)=>sum+value,0)/recent.length:0
+          const kickJump=kickBand-recentAverage
+          if(kickJump>0.06&&kickBand>0.15&&now-lastKick>150){
+            kick=Math.min(1,kickBand*2)
+            kickImpact=10
+            lastKick=now
+          }else{
+            kick*=0.8
+            if(kickImpact>0)kickImpact--
+          }
+          const bassTarget=Math.max(bass,kick*0.6)
+          smoothBass=bassTarget>smoothBass*1.1?smoothBass*0.3+bassTarget*0.7:smoothBass*0.85+bassTarget*0.15
+          smoothMid=mid>smoothMid*1.1?smoothMid*0.4+mid*0.6:smoothMid*0.8+mid*0.2
+          smoothHigh=high>smoothHigh*1.05?smoothHigh*0.5+high*0.5:smoothHigh*0.8+high*0.2
+          previousBass=smoothBass
+        }else{
+          smoothBass*=0.96;smoothMid*=0.96;smoothHigh*=0.96;kick*=0.8;kickImpact=0;kickHistory=[]
+        }
         u.uBass.value+=(smoothBass-u.uBass.value)*0.2
         u.uMid.value+=(smoothMid-u.uMid.value)*0.16
         u.uHigh.value+=(smoothHigh-u.uHigh.value)*0.13

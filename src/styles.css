@@ -241,3 +241,56 @@ button, input { font: inherit; }
 .codepen-play-button:hover{background:rgba(255,255,255,.3)}
 .visualizer-fps{z-index:10}
 .visualizer-debug{position:absolute;top:54px;left:20px;z-index:12;max-width:min(90vw,420px);padding:10px;border-radius:5px;color:white;background:rgba(0,0,0,.7);font:11px 'DM Mono',monospace;pointer-events:none}
+
+
+/* Minimal, background-free navigation toggle shared across pages. */
+.site-header { position: relative; z-index: 30; }
+.nav-toggle {
+  display: inline-flex; align-items: center; gap: 12px; padding: 10px 0 10px 14px;
+  border: 0; color: #eee; background: transparent; cursor: pointer;
+  font: 9px var(--mono); letter-spacing: .16em;
+}
+.nav-toggle i { display: grid; gap: 5px; width: 22px; }
+.nav-toggle i b { display: block; width: 22px; height: 1px; background: currentColor; transition: transform .25s ease; }
+.menu-open .nav-toggle i b:first-child { transform: translateY(3px) rotate(45deg); }
+.menu-open .nav-toggle i b:last-child { transform: translateY(-3px) rotate(-45deg); }
+.main-nav {
+  display: none; position: absolute; top: calc(100% + 8px); right: clamp(22px, 6vw, 90px);
+  z-index: 40; flex-direction: column; align-items: flex-end; gap: 18px;
+  padding: 12px 0; background: transparent; border: 0; backdrop-filter: none;
+}
+.menu-open .main-nav { display: flex; }
+.main-nav a { color: rgba(255,255,255,.72); text-shadow: 0 2px 18px rgba(0,0,0,.8); }
+.song-hero > .site-header {
+  position: absolute; top: 0; left: 0; right: 0;
+  background: transparent; border-bottom-color: transparent; backdrop-filter: none;
+}
+.song-hero .wordmark, .song-hero .nav-toggle, .song-hero .header-index { text-shadow: 0 2px 18px rgba(0,0,0,.9); }
+.hero-bottom-note a { color: inherit; transition: color .2s ease; }
+.hero-bottom-note a:hover { color: #fff; }
+.hero-title-block h1 { max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  /* Keep the desktop visual language; only scale its layout to the narrow viewport. */
+  .song-hero { min-height: 100svh; }
+  .song-hero::after { opacity: .62; background-size: 220px 220px; }
+  .hero-title-block { top: 43%; width: calc(100% - 36px); }
+  .hero-title-block h1 { font-size: clamp(42px, 12vw, 76px); line-height: 1.18; letter-spacing: -.025em; }
+  .hero-kicker { margin-bottom: 18px; font-size: 12px; letter-spacing: .02em; }
+  .hero-artist { margin-top: 18px; font-size: 13px; }
+  .hero-control-row { top: 96px; }
+  .hero-player-wrap { bottom: 58px; width: calc(100% - 36px); }
+  .hero-player { padding: 10px 8px; gap: 10px; }
+  .timeline-toggle { gap: 7px; }
+  .timeline-hint { font-size: 7px; }
+  .download-button { padding-left: 9px; font-size: 8px; }
+  .codepen-play-button { top: 84px; left: 18px; padding: 7px 12px; font-size: 11px; }
+  .visualizer-fps { top: 88px; right: 16px; font-size: 8px; }
+  .hero-bottom-note { bottom: 18px; }
+  .site-header { height: 72px; }
+  .main-nav { right: 20px; }
+}
+@media (max-width: 390px) {
+  .hero-title-block h1 { font-size: clamp(38px, 11.5vw, 52px); }
+  .hero-control-row { left: 16px; right: 16px; }
+  .hero-player-wrap { bottom: 52px; }
+}

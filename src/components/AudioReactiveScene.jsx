@@ -47,7 +47,7 @@ void main(){
   float a=base+amp*sin(88.0*p.x-t*(1.5*speed+bp*5.0+kp*5.0))+harmonic+travel-bounce;
   float b=0.5+idle*0.8+amp*0.72*sin(110.0*p.x+t*(2.0*speed+mp*6.0))*sin(t*2.0*speed)-harmonic*0.8-bounce*0.5+mp*0.018*sin(p.x*15.0-t*1.5);
   float c=0.5+idle*1.2+amp*0.55*sin(132.0*p.x+t*(2.5*speed+hp*8.0))*sin((t+0.1)*2.5*speed)-harmonic*0.45-bounce*0.3+hp*0.012*sin(p.x*20.0-t);
-  float aa=max(fwidth(uv.y)*1.8,0.0012);
+  float aa=max(1.5/max(uResolution.y,1.0),0.0012);
   float ga=glowLine(uv.y-a,aa*(1.3+bp*2.0+kp*2.0));
   float gb=glowLine(uv.y-b,aa*(1.0+mp*1.5));
   float gc=glowLine(uv.y-c,aa*(0.9+hp*1.3));

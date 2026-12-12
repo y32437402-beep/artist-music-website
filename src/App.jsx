@@ -41,28 +41,15 @@ const songs = [
   },
 ]
 
-function SiteHeader() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const closeMenu = () => setMenuOpen(false)
-
+function SiteHeader({ song = false }) {
   return (
-    <header className={`site-header ${menuOpen ? 'menu-open' : ''}`}>
-      <Link className="wordmark" to="/" onClick={closeMenu}>ARTIST<span>®</span></Link>
-      <button
-        className="nav-toggle"
-        type="button"
-        aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen(open => !open)}
-      >
-        <span>{menuOpen ? 'CLOSE' : 'MENU'}</span>
-        <i aria-hidden="true"><b /><b /></i>
-      </button>
+    <header className={`site-header ${song ? 'song-site-header' : ''}`}>
+      <Link className="wordmark" to="/">ARTIST<span>®</span></Link>
       <nav className="main-nav" aria-label="Main navigation">
-        <Link to="/" onClick={closeMenu}>Home</Link>
-        <Link to="/about" onClick={closeMenu}>About</Link>
-        <Link className="active" to="/music" onClick={closeMenu}>Music</Link>
-        <Link to="/contact" onClick={closeMenu}>Contact</Link>
+        <Link to="/">Home</Link>
+        <Link to="/about">About</Link>
+        <Link className="active" to="/music">Music</Link>
+        <Link to="/contact">Contact</Link>
       </nav>
       <span className="header-index">INDEPENDENT MUSIC</span>
     </header>
@@ -215,45 +202,28 @@ function SongDetailPage() {
       <audio ref={audioRef} src={song.audio} crossOrigin="anonymous" preload="metadata" loop />
 
       <div className="song-lower-content">
-        <section className="song-details-section">
-          <div className="song-description-block">
-            <p className="eyebrow">THE STORY / 01</p>
-            <h2>Behind<br />the sound<span className="heading-dot">.</span></h2>
-            <p className="song-description">{song.description}</p>
-            <div className="song-meta">
-              <div><span>RELEASE DATE</span><strong>{song.releaseDate}</strong></div>
-              <div><span>FORMAT</span><strong>Single</strong></div>
-              <div><span>DURATION</span><strong>{duration ? format(duration) : song.duration}</strong></div>
-            </div>
-            <div className="song-actions">
-              {song.links.map(link => <a href={link.url} target="_blank" rel="noreferrer" key={link.label}>{link.label.toUpperCase()} ↗</a>)}
-            </div>
+        <figure className="song-cover-card">
+          <div className="song-cover-frame">
+            {song.cover ? (
+              <img src={song.cover} alt={`${song.title} cover artwork`} />
+            ) : (
+              <div className="cover-placeholder">
+                <span className="cover-monogram">A.</span>
+                <span className="cover-title">{song.title}</span>
+              </div>
+            )}
           </div>
+          <figcaption className="cover-caption-title">{song.title}</figcaption>
+        </figure>
 
-          <figure className="song-cover-card">
-            <div className="song-cover-frame">
-              {song.cover ? (
-                <img src={song.cover} alt={`${song.title} cover artwork`} />
-              ) : (
-                <div className="cover-placeholder">
-                  <span className="cover-monogram">A.</span>
-                  <span className="cover-title">{song.title}</span>
-                  <span className="cover-subtitle">ORIGINAL SINGLE / ARTWORK</span>
-                </div>
-              )}
-            </div>
-            <figcaption><span>OFFICIAL ARTWORK</span><span>{song.title.toUpperCase()}</span></figcaption>
-          </figure>
-        </section>
-
-        <section className="lyrics-section">
-          <div className="lyrics-heading">
-            <p className="eyebrow">WORDS & MEANING / 02</p>
-            <h2>Lyrics<span className="heading-dot">.</span></h2>
-          </div>
-          <div className="lyrics-copy">
-            <p>{song.lyrics}</p>
-          </div>
+        <section className="lyrics-section" aria-label="Lyrics">
+          <details className="lyrics-disclosure">
+            <summary>
+              <span className="lyrics-preview">{song.lyrics.slice(0, 150)}{song.lyrics.length > 150 ? '…' : ''}</span>
+              <span className="lyrics-toggle-label">برای دیدن متن کامل کلیک کنید <span aria-hidden="true">⌄</span></span>
+            </summary>
+            <div className="lyrics-full"><p>{song.lyrics}</p></div>
+          </details>
         </section>
       </div>
 

@@ -190,7 +190,7 @@ function SongDetailPage() {
         <div className="hero-bottom-note"><span>SCROLL TO EXPLORE</span><span className="scroll-line" /></div>
       </section>
 
-      <audio ref={audioRef} src={song.audio} crossOrigin="anonymous" preload="metadata" />
+      <audio ref={audioRef} src={song.audio} crossOrigin="anonymous" preload="metadata" loop />
 
       <div className="song-lower-content">
         <section className="song-details-section">

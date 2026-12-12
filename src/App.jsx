@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useParams } from 'react-router-dom'
+import AudioReactiveScene from './components/AudioReactiveScene.jsx'
 
 const songs = [
   {
@@ -94,113 +95,6 @@ function MusicPage() {
   )
 }
 
-function AudioReactiveBackground({ audioRef, playing }) {
-  const canvasRef = useRef(null)
-  const analyserRef = useRef(null)
-  const contextRef = useRef(null)
-  const frameRef = useRef(0)
-  const dataRef = useRef(null)
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    const ctx = canvas?.getContext('2d')
-    if (!canvas || !ctx) return
-    let width = 0
-    let height = 0
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.7)
-      width = canvas.clientWidth
-      height = canvas.clientHeight
-      canvas.width = Math.floor(width * dpr)
-      canvas.height = Math.floor(height * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    }
-    resize()
-    window.addEventListener('resize', resize)
-    const draw = () => {
-      ctx.clearRect(0, 0, width, height)
-      const data = dataRef.current
-      let energy = 0
-      if (data && playing) {
-        for (let i = 0; i < data.length; i++) energy += data[i]
-        energy = energy / data.length / 255
-      }
-      const pulse = playing ? energy : 0.035
-      const cx = width * 0.52
-      const cy = height * 0.48
-      const base = Math.min(width, height) * (0.19 + pulse * 0.19)
-      const glow = ctx.createRadialGradient(cx, cy, base * 0.08, cx, cy, base * 2.8)
-      glow.addColorStop(0, `rgba(190,190,190,${0.10 + pulse * 0.25})`)
-      glow.addColorStop(.35, `rgba(105,105,105,${0.08 + pulse * 0.18})`)
-      glow.addColorStop(1, 'rgba(0,0,0,0)')
-      ctx.fillStyle = glow
-      ctx.fillRect(0, 0, width, height)
-      for (let ring = 0; ring < 5; ring++) {
-        const radius = base * (0.7 + ring * 0.36 + pulse * 0.8)
-        ctx.beginPath()
-        ctx.ellipse(cx, cy, radius * (1.1 + ring * .04), radius * .72, ring * .12, 0, Math.PI * 2)
-        ctx.strokeStyle = `rgba(220,220,220,${(playing ? .12 : .055) * (1 - ring * .13)})`
-        ctx.lineWidth = 1
-        ctx.stroke()
-      }
-      if (data && playing) {
-        const bars = 72
-        for (let i = 0; i < bars; i++) {
-          const value = data[Math.floor(i / bars * data.length)] / 255
-          const angle = i / bars * Math.PI * 2
-          const inner = base * 1.12
-          const outer = inner + value * base * 1.1
-          ctx.beginPath()
-          ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner)
-          ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer)
-          ctx.strokeStyle = `rgba(235,235,235,${.18 + value * .48})`
-          ctx.lineWidth = 1.4
-          ctx.stroke()
-        }
-      }
-      frameRef.current = requestAnimationFrame(draw)
-    }
-    draw()
-    return () => {
-      cancelAnimationFrame(frameRef.current)
-      window.removeEventListener('resize', resize)
-    }
-  }, [playing])
-
-  const connectAudio = async () => {
-    const audio = audioRef.current
-    if (!audio || analyserRef.current) return
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext
-    if (!AudioContextClass) return
-    const context = new AudioContextClass()
-    const analyser = context.createAnalyser()
-    analyser.fftSize = 256
-    const source = context.createMediaElementSource(audio)
-    source.connect(analyser)
-    analyser.connect(context.destination)
-    await context.resume()
-    contextRef.current = context
-    analyserRef.current = analyser
-    dataRef.current = new Uint8Array(analyser.frequencyBinCount)
-    const update = () => {
-      if (!analyserRef.current || !dataRef.current) return
-      analyserRef.current.getByteFrequencyData(dataRef.current)
-      requestAnimationFrame(update)
-    }
-    update()
-  }
-
-  useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
-    const onPlay = () => connectAudio().catch(() => {})
-    audio.addEventListener('play', onPlay)
-    return () => audio.removeEventListener('play', onPlay)
-  }, [audioRef])
-
-  return <canvas className="audio-visualizer" ref={canvasRef} aria-hidden="true" />
-}
-
 function SongDetailPage() {
   const { slug } = useParams()
   const song = songs.find(item => item.slug === slug)
@@ -214,18 +108,29 @@ function SongDetailPage() {
     const audio = audioRef.current
     if (!audio) return
     const update = () => setCurrentTime(audio.currentTime || 0)
-    const loaded = () => setDuration(audio.duration || 0)
+    const loaded = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0)
     const ended = () => setPlaying(false)
+    const failed = () => setError('This track is not available yet. Add its audio file to the music library.')
     audio.addEventListener('timeupdate', update)
     audio.addEventListener('loadedmetadata', loaded)
+    audio.addEventListener('durationchange', loaded)
     audio.addEventListener('ended', ended)
-    audio.addEventListener('error', () => setError('Add this song audio file to public/audio to enable playback.'))
+    audio.addEventListener('error', failed)
     return () => {
       audio.removeEventListener('timeupdate', update)
       audio.removeEventListener('loadedmetadata', loaded)
+      audio.removeEventListener('durationchange', loaded)
       audio.removeEventListener('ended', ended)
+      audio.removeEventListener('error', failed)
     }
   }, [song])
+
+  useEffect(() => {
+    setPlaying(false)
+    setCurrentTime(0)
+    setDuration(0)
+    setError('')
+  }, [slug])
 
   if (!song) return <main className="not-found"><SiteHeader /><h1>Track not found.</h1><Link to="/music">Back to music ↗</Link></main>
 
@@ -233,7 +138,7 @@ function SongDetailPage() {
     const audio = audioRef.current
     if (!audio) return
     setError('')
-    if (playing) {
+    if (!audio.paused) {
       audio.pause()
       setPlaying(false)
     } else {
@@ -241,61 +146,102 @@ function SongDetailPage() {
         await audio.play()
         setPlaying(true)
       } catch {
-        setError('Audio file not found yet. Add the MP3 at ' + song.audio + '.')
+        setError('Audio file not found. Add the MP3 file at ' + song.audio + '.')
       }
     }
   }
+
   const format = value => {
     if (!Number.isFinite(value)) return '00:00'
     return `${Math.floor(value / 60).toString().padStart(2, '0')}:${Math.floor(value % 60).toString().padStart(2, '0')}`
   }
 
   return (
-    <main className={`song-page ${playing ? 'is-playing' : ''}`}>
-      <AudioReactiveBackground audioRef={audioRef} playing={playing} />
-      <SiteHeader />
-      <div className="song-content">
-        <Link className="back-link" to="/music">← ALL SINGLES</Link>
-        <section className="song-layout">
-          <div className="song-artwork">
-            <div className="artwork-orbit orbit-one" />
-            <div className="artwork-orbit orbit-two" />
-            <div className="artwork-core"><span>{song.title}</span><small>ORIGINAL SINGLE</small></div>
-            <span className="artwork-caption">SEY / AUDIO ARCHIVE</span>
-          </div>
-          <div className="song-info">
-            <p className="eyebrow">SINGLE / {song.releaseDate}</p>
-            <h1>{song.title}<span className="heading-dot">.</span></h1>
-            <p className="song-artist">{song.artist}</p>
-            <p className="song-description">{song.description}</p>
-            <div className="player-panel">
-              <audio ref={audioRef} src={song.audio} preload="metadata" />
-              <button className="play-button" onClick={togglePlayback} aria-label={playing ? 'Pause song' : 'Play song'}>
-                {playing ? 'Ⅱ' : '▶'}
-              </button>
-              <div className="player-track">
-                <div className="player-times"><span>{format(currentTime)}</span><span>{duration ? format(duration) : song.duration}</span></div>
-                <input aria-label="Song progress" type="range" min="0" max={duration || 100} value={duration ? currentTime : 0} onChange={e => { if (audioRef.current && duration) audioRef.current.currentTime = Number(e.target.value) }} />
-              </div>
-              <span className="player-label">{playing ? 'NOW PLAYING' : 'LISTEN'}</span>
+    <main className="song-page">
+      <section className="song-hero">
+        <AudioReactiveScene audioRef={audioRef} playing={playing} trackKey={song.slug} />
+        <div className="hero-shade" />
+        <SiteHeader />
+        <div className="hero-control-row">
+          <span className="eyebrow">NOW IN FOCUS / SINGLE</span>
+          <span className="hero-track-index">01 — 03</span>
+        </div>
+        <div className="hero-title-block">
+          <p className="hero-kicker">AN IMMERSIVE LISTENING EXPERIENCE</p>
+          <h1>{song.title}<span className="heading-dot">.</span></h1>
+          <p className="hero-artist">{song.artist}</p>
+        </div>
+        <div className="hero-player-wrap">
+          <div className="hero-player">
+            <button className="play-button" onClick={togglePlayback} aria-label={playing ? 'Pause song' : 'Play song'}>
+              {playing ? 'Ⅱ' : '▶'}
+            </button>
+            <div className="player-track">
+              <div className="player-times"><span>{format(currentTime)}</span><span>{duration ? format(duration) : song.duration}</span></div>
+              <input
+                aria-label="Song progress"
+                type="range"
+                min="0"
+                max={duration || 100}
+                value={duration ? Math.min(currentTime, duration) : 0}
+                onChange={event => {
+                  if (audioRef.current && duration) audioRef.current.currentTime = Number(event.target.value)
+                }}
+              />
             </div>
-            {error && <p className="audio-error" role="status">{error}</p>}
+            <span className="player-state">{playing ? 'PLAYING' : 'PLAY'}</span>
+            <a className="download-button" href={song.audio} download aria-label="Download track">↓ <span>DOWNLOAD</span></a>
+          </div>
+          {error && <p className="audio-error" role="status">{error}</p>}
+        </div>
+        <div className="hero-bottom-note"><span>SCROLL TO EXPLORE</span><span className="scroll-line" /></div>
+      </section>
+
+      <audio key={song.slug} ref={audioRef} src={song.audio} preload="metadata" />
+
+      <div className="song-lower-content">
+        <section className="song-details-section">
+          <div className="song-description-block">
+            <p className="eyebrow">THE STORY / 01</p>
+            <h2>Behind<br />the sound<span className="heading-dot">.</span></h2>
+            <p className="song-description">{song.description}</p>
             <div className="song-meta">
               <div><span>RELEASE DATE</span><strong>{song.releaseDate}</strong></div>
               <div><span>FORMAT</span><strong>Single</strong></div>
               <div><span>DURATION</span><strong>{duration ? format(duration) : song.duration}</strong></div>
             </div>
             <div className="song-actions">
-              <a href={song.audio} download>DOWNLOAD TRACK ↗</a>
               {song.links.map(link => <a href={link.url} target="_blank" rel="noreferrer" key={link.label}>{link.label.toUpperCase()} ↗</a>)}
             </div>
           </div>
+
+          <figure className="song-cover-card">
+            <div className="song-cover-frame">
+              {song.cover ? (
+                <img src={song.cover} alt={`${song.title} cover artwork`} />
+              ) : (
+                <div className="cover-placeholder">
+                  <span className="cover-monogram">A.</span>
+                  <span className="cover-title">{song.title}</span>
+                  <span className="cover-subtitle">ORIGINAL SINGLE / ARTWORK</span>
+                </div>
+              )}
+            </div>
+            <figcaption><span>OFFICIAL ARTWORK</span><span>{song.title.toUpperCase()}</span></figcaption>
+          </figure>
         </section>
+
         <section className="lyrics-section">
-          <div><p className="eyebrow">THE WORDS</p><h2>Lyrics<span className="heading-dot">.</span></h2></div>
-          <p>{song.lyrics}</p>
+          <div className="lyrics-heading">
+            <p className="eyebrow">WORDS & MEANING / 02</p>
+            <h2>Lyrics<span className="heading-dot">.</span></h2>
+          </div>
+          <div className="lyrics-copy">
+            <p>{song.lyrics}</p>
+          </div>
         </section>
       </div>
+
       <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>{playing ? 'SOUND IN MOTION' : 'MADE TO BE HEARD'}</span></footer>
     </main>
   )

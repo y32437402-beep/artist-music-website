@@ -85,6 +85,7 @@ export default function AudioReactiveScene({ audioRef, playing, trackKey }) {
   const sourceRef = useRef(null)
   const contextRef = useRef(null)
   const playingRef = useRef(playing)
+  const frequencyDataRef = useRef(null)
 
   useEffect(() => { playingRef.current = playing }, [playing])
 
@@ -97,8 +98,6 @@ export default function AudioReactiveScene({ audioRef, playing, trackKey }) {
     let resizeObserver
     let disposed = false
     const clock = new THREE.Clock()
-    let analyser = null
-    let frequencyData = null
     const audio = audioRef.current
 
     try {
@@ -143,14 +142,14 @@ export default function AudioReactiveScene({ audioRef, playing, trackKey }) {
         if (!AudioContextClass) return
         if (!contextRef.current) contextRef.current = new AudioContextClass()
         if (!sourceRef.current) {
-          analyser = contextRef.current.createAnalyser()
+          const analyser = contextRef.current.createAnalyser()
           analyser.fftSize = 1024
           analyser.smoothingTimeConstant = 0.82
           sourceRef.current = contextRef.current.createMediaElementSource(audio)
           sourceRef.current.connect(analyser)
           analyser.connect(contextRef.current.destination)
           analyserRef.current = analyser
-          frequencyData = new Uint8Array(analyser.frequencyBinCount)
+          frequencyDataRef.current = new Uint8Array(analyser.frequencyBinCount)
         }
         await contextRef.current.resume()
       }
@@ -176,6 +175,7 @@ export default function AudioReactiveScene({ audioRef, playing, trackKey }) {
         material.uniforms.uPlaying.value += ((playingRef.current ? 1 : 0) - material.uniforms.uPlaying.value) * 0.035
 
         const currentAnalyser = analyserRef.current
+        const frequencyData = frequencyDataRef.current
         if (currentAnalyser && frequencyData && audio && !audio.paused) {
           currentAnalyser.getByteFrequencyData(frequencyData)
           const bass = average(frequencyData, 1, 22)

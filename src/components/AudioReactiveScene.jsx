@@ -84,6 +84,9 @@ export default function AudioReactiveScene({ audioRef, playing, trackKey }) {
   const analyserRef = useRef(null)
   const sourceRef = useRef(null)
   const contextRef = useRef(null)
+  const playingRef = useRef(playing)
+
+  useEffect(() => { playingRef.current = playing }, [playing])
 
   useEffect(() => {
     const host = hostRef.current
@@ -170,7 +173,7 @@ export default function AudioReactiveScene({ audioRef, playing, trackKey }) {
         if (disposed) return
         const elapsed = clock.getElapsedTime()
         material.uniforms.uTime.value = elapsed
-        material.uniforms.uPlaying.value += ((playing ? 1 : 0) - material.uniforms.uPlaying.value) * 0.035
+        material.uniforms.uPlaying.value += ((playingRef.current ? 1 : 0) - material.uniforms.uPlaying.value) * 0.035
 
         const currentAnalyser = analyserRef.current
         if (currentAnalyser && frequencyData && audio && !audio.paused) {

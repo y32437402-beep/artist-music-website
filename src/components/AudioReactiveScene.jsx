@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 
-const vertexShader = \`
+const vertexShader = `
 varying vec2 vUv;
 void main(){ vUv=uv; gl_Position=vec4(position,1.0); }
-\`
+`
 
-const fragmentShader = \`
+const fragmentShader = `
 precision highp float;
 varying vec2 vUv;
 uniform vec2 uResolution;
@@ -74,7 +74,7 @@ void main(){
   color*=0.7+vignette*0.3;
   gl_FragColor=vec4(color,1.0);
 }
-\`
+`
 
 export default function AudioReactiveScene({ audioRef, playing, trackKey }) {
   const hostRef=useRef(null)

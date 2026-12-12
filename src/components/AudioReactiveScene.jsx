@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
-import { GUI } from 'dat.gui'
+import * as dat from 'dat.gui'
 import fragmentShader from '../shaders/musicReactive.frag?raw'
 
 const vertexShader = 'varying vec2 vUv;\nvoid main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}'
@@ -60,7 +60,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
    const mouse=e=>{uniforms.iMouse.value.set(e.clientX,e.clientY);if(cursor.current){cursor.current.style.left=e.clientX+'px';cursor.current.style.top=e.clientY+'px'}}
    window.addEventListener('mousemove',mouse,{passive:true})
    updateColors()
-   gui=new GUI({width:300})
+   gui=new dat.GUI({width:300})
    const add=(folder,key,min,max)=>folder.add(settings,key,min,max).onChange(v=>uniforms[key].value=v)
    const animation=gui.addFolder('Animation');add(animation,'baseSpeed',.1,3);add(animation,'idleSpeed',.01,.5)
    const audioFolder=gui.addFolder('Audio Reactivity');add(audioFolder,'bassReactivity',0,3);add(audioFolder,'midReactivity',0,3);add(audioFolder,'highReactivity',0,3)

@@ -161,7 +161,6 @@ function SongDetailPage() {
       <section className="song-hero">
         <AudioReactiveScene audioRef={audioRef} playing={playing} trackKey={song.slug} />
         <div className="hero-shade" />
-        <SiteHeader />
         <div className="hero-control-row">
           <span className="eyebrow">NOW PLAYING</span>
           <span className="hero-track-index">KOSIKK / AUDIO TEST</span>

@@ -187,13 +187,12 @@ button, input { font: inherit; }
 .song-hero::after {
   content: "";
   position: absolute;
-  inset: -45%;
-  z-index: 3;
+  inset: -50%;
+  z-index: 8;
   pointer-events: none;
-  opacity: .14;
-  mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+  opacity: 1;
+  background: transparent url("https://assets.iceable.com/img/noise-transparent.png") repeat 0 0;
+  background-size: 300px 300px;
   animation: film-grain-shift .3s steps(5) infinite;
 }
 @keyframes film-grain-shift {
@@ -237,3 +236,8 @@ button, input { font: inherit; }
   .visualizer-cursor { display: none; }
   .song-hero::after { opacity: .11; }
 }
+
+.codepen-play-button{position:absolute;top:20px;left:20px;z-index:10;padding:8px 16px;border:1px solid rgba(255,255,255,.4);border-radius:4px;color:#fff;background:rgba(255,255,255,.2);font:14px Manrope,sans-serif;cursor:pointer;transition:background .3s ease}
+.codepen-play-button:hover{background:rgba(255,255,255,.3)}
+.visualizer-fps{z-index:10}
+.visualizer-debug{position:absolute;top:54px;left:20px;z-index:12;max-width:min(90vw,420px);padding:10px;border-radius:5px;color:white;background:rgba(0,0,0,.7);font:11px 'DM Mono',monospace;pointer-events:none}

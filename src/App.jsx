@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import AudioReactiveScene from './components/AudioReactiveScene.jsx'
+import PageTransition from './components/PageTransition.jsx'
 
 const songs = [
   {
     slug: 'track-01',
     title: 'Track 01',
-    artist: 'Artist Name',
     releaseDate: 'Release date',
     duration: '--:--',
     description: 'Add the official description for this single in the song data.',
@@ -18,7 +18,6 @@ const songs = [
   {
     slug: 'track-02',
     title: 'Track 02',
-    artist: 'Artist Name',
     releaseDate: 'Release date',
     duration: '--:--',
     description: 'Add the official description for this single in the song data.',
@@ -30,7 +29,6 @@ const songs = [
   {
     slug: 'track-03',
     title: 'Track 03',
-    artist: 'Artist Name',
     releaseDate: 'Release date',
     duration: '--:--',
     description: 'Add the official description for this single in the song data.',
@@ -89,7 +87,6 @@ function MusicPage() {
             <span className="track-number">{String(index + 1).padStart(2, '0')}</span>
             <span className="track-title-wrap">
               <span className="track-title">{song.title}</span>
-              <span className="track-artist">{song.artist}</span>
             </span>
             <span className="track-release">{song.releaseDate}</span>
             <span className="track-type">SINGLE</span>
@@ -170,12 +167,10 @@ function SongDetailPage() {
       <section className="song-hero">
         <SiteHeader />
         <AudioReactiveScene audioRef={audioRef} playing={playing} onTogglePlayback={togglePlayback} trackKey={song.slug} />
-        <button className="codepen-play-button" onClick={togglePlayback} aria-label={playing ? "Stop audio" : "Play audio"}>{playing ? "STOP" : "PLAY"}</button>
         <div className="hero-shade" />
         <div className="hero-title-block">
           <p className="hero-kicker">THE ART OF LISTENING</p>
           <h1>{song.title}<span className="heading-dot">.</span></h1>
-          <p className="hero-artist">{song.artist}</p>
         </div>
         <div className="hero-player-wrap">
           <div className="hero-player">
@@ -206,7 +201,6 @@ function SongDetailPage() {
                   }
                 }}
               />
-              <span className="timeline-hint">{playing ? 'PLAYING' : 'READY TO PLAY'}</span>
             </div>
             <a className="download-button" href={song.audio} download={`${song.slug}.ogg`} aria-label="Download track">↓ <span>DOWNLOAD</span></a>
           </div>
@@ -215,7 +209,7 @@ function SongDetailPage() {
         <div className="hero-bottom-note"><Link to="/music">← BACK TO TRACKS</Link><span className="scroll-line" /></div>
       </section>
 
-      <audio ref={audioRef} src={song.audio} crossOrigin="anonymous" preload="metadata" loop />
+      <audio ref={audioRef} src={song.audio} crossOrigin="anonymous" preload="metadata" />
 
       <div className="song-lower-content">
         <figure className="song-cover-card">
@@ -265,6 +259,7 @@ export default function App() {
   return (
     <>
     <ScrollToTop />
+    <PageTransition />
     <Routes>
       <Route path="/music" element={<MusicPage />} />
       <Route path="/music/:slug" element={<SongDetailPage />} />

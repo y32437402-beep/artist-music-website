@@ -11,7 +11,7 @@ const initial = {
   colorPreset:'Warm',bgColorDown:[40,20,10],bgColorUp:[20,10,5],
   color1In:[255,200,0],color1Out:[255,100,0],color2In:[255,100,100],color2Out:[200,50,50],
   color3In:[255,150,50],color3Out:[200,100,0],enableGrain:true,grainIntensity:.075,
-  grainSpeed:2,grainMean:0,grainVariance:.5,grainBlendMode:'Addition',showGui:true,showDebug:false
+  grainSpeed:2,grainMean:0,grainVariance:.5,grainBlendMode:'جمع',showGui:true,showDebug:false
 }
 const presets = {
   Default:{bgColorDown:[51,25,25],bgColorUp:[25,25,51],color1In:[255,128,0],color1Out:[255,0,0],color2In:[0,128,255],color2Out:[0,0,255],color3In:[0,255,128],color3Out:[0,200,100]},
@@ -24,7 +24,22 @@ const presets = {
 export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,trackKey}) {
  const host=useRef(null),fps=useRef(null),cursor=useRef(null),debug=useRef(null),playingRef=useRef(playing),graph=useRef(null),toggleRef=useRef(onTogglePlayback),guiRef=useRef(null)
  const [controlsOpen,setControlsOpen]=useState(false)
- useEffect(()=>{if(guiRef.current)guiRef.current.domElement.style.display=controlsOpen?'block':'none'},[controlsOpen])
+ useEffect(()=>{
+  const panel=guiRef.current?.domElement
+  if(!panel)return
+  let hideTimer
+  if(controlsOpen){
+   panel.style.display='block'
+   panel.style.opacity='0'
+   panel.style.transform='translateY(-8px)'
+   requestAnimationFrame(()=>{panel.style.opacity='1';panel.style.transform='translateY(0)'})
+  }else{
+   panel.style.opacity='0'
+   panel.style.transform='translateY(-8px)'
+   hideTimer=window.setTimeout(()=>{if(guiRef.current?.domElement===panel)panel.style.display='none'},220)
+  }
+  return ()=>{if(hideTimer)window.clearTimeout(hideTimer)}
+ },[controlsOpen])
  useEffect(()=>{playingRef.current=playing},[playing])
  useEffect(()=>{toggleRef.current=onTogglePlayback},[onTogglePlayback])
  useEffect(()=>{
@@ -62,7 +77,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
    const mouse=e=>{uniforms.iMouse.value.set(e.clientX,e.clientY);if(cursor.current){cursor.current.style.left=e.clientX+'px';cursor.current.style.top=e.clientY+'px'}}
    window.addEventListener('mousemove',mouse,{passive:true})
    updateColors()
-   gui=new dat.GUI({width:300});guiRef.current=gui;gui.domElement.style.display='none'
+   gui=new dat.GUI({width:300});guiRef.current=gui;gui.domElement.style.display='none';gui.domElement.style.opacity='0';gui.domElement.style.transform='translateY(-8px)'
    const add=(folder,key,min,max,label)=>folder.add(settings,key,min,max).name(label).onChange(v=>uniforms[key].value=v)
    const animation=gui.addFolder('حرکت');add(animation,'baseSpeed',.1,3,'سرعت حرکت');add(animation,'idleSpeed',.01,.5,'سرعت در حالت انتظار')
    const audioFolder=gui.addFolder('واکنش به موسیقی');add(audioFolder,'bassReactivity',0,3,'واکنش به صدای بم');add(audioFolder,'midReactivity',0,3,'واکنش به صدای میانی');add(audioFolder,'highReactivity',0,3,'واکنش به صدای زیر')
@@ -108,6 +123,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
  },[audioRef,trackKey])
  return <>
   <div className="audio-reactive-scene" ref={host} aria-hidden="true"/>
+  <button className={`open-controls-button ${controlsOpen?'is-open':''}`} type="button" aria-expanded={controlsOpen} onClick={()=>setControlsOpen(open=>!open)}>{controlsOpen?'بستن تنظیمات':'تنظیمات بصری'}</button>
   <div className="visualizer-cursor" ref={cursor} aria-hidden="true"/>
   <div className="visualizer-fps" ref={fps}>FPS: 0</div>
   <div className="visualizer-debug" ref={debug}/>

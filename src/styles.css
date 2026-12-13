@@ -553,3 +553,205 @@ button, input { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .lyrics-expand, .lyrics-full, .cover-back-link, .player-play-toggle { transition: none !important; }
 }
+
+
+/* --------------------------------------------------------------------------
+   Artist Music refinement: calm glass navigation, compact control placement,
+   consistent analog-noise page transitions and responsive listening controls.
+   -------------------------------------------------------------------------- */
+:root {
+  --motion-standard: 280ms;
+  --motion-ease: cubic-bezier(.22,.61,.36,1);
+}
+.site-header {
+  transition:
+    width var(--motion-standard) var(--motion-ease),
+    transform var(--motion-standard) var(--motion-ease),
+    background var(--motion-standard) var(--motion-ease),
+    border-color var(--motion-standard) var(--motion-ease),
+    box-shadow var(--motion-standard) var(--motion-ease);
+  background: rgba(12, 11, 10, .34);
+  border-color: rgba(220, 202, 175, .08);
+}
+.site-header:hover,
+.site-header:focus-within {
+  background: rgba(17, 15, 13, .54);
+  border-color: rgba(213, 190, 157, .28);
+  box-shadow: 0 8px 30px rgba(0,0,0,.12);
+}
+.main-nav a,
+.header-index,
+.wordmark {
+  transition: color var(--motion-standard) var(--motion-ease), opacity var(--motion-standard) var(--motion-ease);
+}
+.main-nav a { color: rgba(226,218,207,.56); }
+.main-nav a:hover,
+.main-nav a:focus-visible,
+.main-nav a.active { color: rgba(244,229,207,.92); }
+.main-nav a::after { background: rgba(201,165,110,.72); }
+
+/* Keep the visualizer's Open Controls beside the navigation, not on top of it. */
+.song-hero > .site-header {
+  width: min(calc(100% - 380px), 1050px);
+  max-width: 1050px;
+  height: 58px;
+  left: 20px;
+  right: auto;
+  top: 18px;
+  transform: none;
+  margin: 0;
+  padding: 0 20px;
+  transition:
+    width var(--motion-standard) var(--motion-ease),
+    left var(--motion-standard) var(--motion-ease),
+    background var(--motion-standard) var(--motion-ease),
+    border-color var(--motion-standard) var(--motion-ease);
+}
+.dg.ac {
+  top: 18px !important;
+  right: 20px !important;
+  z-index: 35 !important;
+  max-height: calc(100svh - 36px);
+  overflow-y: auto;
+  transition: top var(--motion-standard) var(--motion-ease), right var(--motion-standard) var(--motion-ease);
+}
+.dg .close-button { opacity: .68; }
+.dg .close-button:hover { opacity: 1; }
+
+/* The only visible playback toggle is the one inside the actual seekable player. */
+.codepen-play-button { display: none !important; }
+.hero-player {
+  width: 100%;
+  min-height: 62px;
+  gap: 16px;
+  border: 1px solid rgba(199,171,132,.22);
+  border-radius: 4px;
+  padding: 12px 15px;
+}
+.player-play-toggle {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 3px;
+  background: rgba(201,165,110,.07);
+  transform: none;
+}
+.player-play-toggle:hover { transform: none; background: rgba(201,165,110,.14); }
+.player-track { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.player-times { display: flex; justify-content: space-between; align-items: center; }
+.player-seek {
+  height: 4px;
+  margin: 8px 0 5px;
+  accent-color: #c6a575;
+  cursor: pointer;
+}
+.player-seek:focus-visible { outline: 1px solid rgba(201,165,110,.65); outline-offset: 5px; }
+.download-button {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 4px 0 16px;
+  font: 9px var(--mono);
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+.hero-player-wrap { width: min(660px, calc(100% - 48px)); }
+.hero-title-block h1 { overflow-wrap: anywhere; }
+.song-lower-content { margin-inline: auto; }
+.cover-back-link {
+  width: fit-content;
+  padding: 8px 11px;
+  border: 1px solid rgba(204,176,136,.2);
+  border-radius: 3px;
+  background: rgba(12,11,10,.42);
+}
+.cover-back-link:hover { background: rgba(204,176,136,.08); transform: translateX(-2px); }
+
+/* One restrained analog-film transition is shared by every internal route. */
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background: rgba(4,4,4,.9);
+  backdrop-filter: blur(0) grayscale(.2);
+  -webkit-backdrop-filter: blur(0) grayscale(.2);
+  transition:
+    opacity 170ms ease,
+    backdrop-filter 170ms ease,
+    visibility 0s linear 290ms;
+  overflow: hidden;
+}
+.page-transition.is-active {
+  opacity: 1;
+  visibility: visible;
+  backdrop-filter: blur(13px) grayscale(.72) contrast(1.12);
+  -webkit-backdrop-filter: blur(13px) grayscale(.72) contrast(1.12);
+  transition:
+    opacity 170ms ease,
+    backdrop-filter 170ms ease,
+    visibility 0s;
+}
+.page-transition-grain {
+  position: absolute;
+  inset: -45%;
+  opacity: 0;
+  background-image:
+    repeating-radial-gradient(circle at 17% 31%, rgba(255,255,255,.18) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(115deg, rgba(255,255,255,.08) 0 1px, transparent 1px 4px),
+    linear-gradient(90deg, rgba(0,0,0,.2), rgba(255,255,255,.035), rgba(0,0,0,.3));
+  background-size: 7px 7px, 5px 5px, 100% 100%;
+  mix-blend-mode: screen;
+  transform: translate3d(0,0,0) scale(1.04);
+}
+.page-transition.is-active .page-transition-grain {
+  opacity: .42;
+  animation: analog-noise-burst 180ms steps(3,end) infinite;
+}
+@keyframes analog-noise-burst {
+  0% { transform: translate3d(-1.5%,1%,0) scale(1.04); }
+  33% { transform: translate3d(1%,-1.5%,0) scale(1.06); }
+  66% { transform: translate3d(1.5%,1%,0) scale(1.03); }
+  100% { transform: translate3d(-1%,-1%,0) scale(1.05); }
+}
+
+@media (max-width: 760px) {
+  .song-hero > .site-header {
+    width: calc(100% - 28px);
+    left: 14px;
+    top: 12px;
+    height: 56px;
+    padding: 0 13px;
+  }
+  .dg.ac {
+    top: 78px !important;
+    right: 14px !important;
+    max-height: calc(100svh - 92px);
+  }
+  .hero-player-wrap { width: calc(100% - 32px); bottom: 50px; }
+  .hero-player { min-height: 58px; gap: 10px; padding: 9px 10px; }
+  .player-play-toggle { flex-basis: 32px; width: 32px; height: 32px; }
+  .download-button { padding-left: 10px; font-size: 8px; }
+  .player-seek { margin: 7px 0 4px; }
+}
+@media (max-width: 390px) {
+  .song-hero > .site-header { width: calc(100% - 20px); left: 10px; padding-inline: 9px; }
+  .main-nav { gap: 8px; }
+  .main-nav a { font-size: 7px; letter-spacing: .04em; }
+  .wordmark { font-size: 10px; }
+  .hero-player { gap: 7px; padding-inline: 7px; }
+  .player-play-toggle { flex-basis: 29px; width: 29px; height: 29px; }
+  .download-button { padding-left: 7px; font-size: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-transition,
+  .page-transition.is-active,
+  .page-transition.is-active .page-transition-grain {
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+}

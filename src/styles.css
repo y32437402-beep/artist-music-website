@@ -689,7 +689,7 @@ button, input { font: inherit; }
 
 /* Song detail layout: compact the navbar and reveal its control toggle beside it. */
 .song-hero > .site-header {
-  width: min(calc(100% - 210px), 1050px);
+  width: calc(100% - 210px);
   height: 58px;
   left: 20px;
   right: auto;
@@ -699,8 +699,8 @@ button, input { font: inherit; }
   animation: song-nav-enter 340ms cubic-bezier(.22,.61,.36,1) both;
 }
 @keyframes song-nav-enter {
-  from { width: min(calc(100% - 40px), 1180px); }
-  to { width: min(calc(100% - 210px), 1050px); }
+  from { width: calc(100% - 40px); }
+  to { width: calc(100% - 210px); }
 }
 .open-controls-button {
   position: absolute;

@@ -44,6 +44,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
  useEffect(()=>{toggleRef.current=onTogglePlayback},[onTogglePlayback])
  useEffect(()=>{
   const root=host.current,audio=audioRef.current;if(!root)return
+  setControlsOpen(false)
   let renderer,material,geometry,gui,raf=0,disposed=false,transition=0,time=0,idle=0,frames=0,lastFps=performance.now()
   let low=0,mid=0,high=0,kick=0,kickDetected=false,impact=0,lastKick=0,beatTime=0,beatInterval=0,beatPhase=0
   const bands=Array(8).fill(0),histories=Array.from({length:8},()=>[])
@@ -84,7 +85,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
    const kickFolder=gui.addFolder('ضرب و ریتم');add(kickFolder,'kickReactivity',0,3,'قدرت ضرب');add(kickFolder,'bounceIntensity',0,1,'شدت جهش');add(kickFolder,'rippleIntensity',0,2,'شدت موج')
    const trans=gui.addFolder('تنظیمات گذار');add(trans,'idleWaveHeight',0,.1,'ارتفاع موج انتظار');trans.add(settings,'transitionSmoothness',.01,.1).name('نرمی تغییر')
    const visual=gui.addFolder('تنظیمات تصویر');add(visual,'waveIntensity',.01,1,'شدت موج');add(visual,'waveComplexity',.5,3,'پیچیدگی موج');add(visual,'lineThickness',.5,3,'ضخامت خط');add(visual,'lineStraightness',.1,5,'میزان صافی خط')
-   const colors=gui.addFolder('رنگ‌ها');colors.add(settings,'colorPreset',Object.keys(presets)).name('حالت رنگ').onChange(applyPreset);const colorNames={bgColorDown:'رنگ پس‌زمینه پایین',bgColorUp:'رنگ پس‌زمینه بالا',color1In:'رنگ اول - شروع',color1Out:'رنگ اول - پایان',color2In:'رنگ دوم - شروع',color2Out:'رنگ دوم - پایان',color3In:'رنگ سوم - شروع',color3Out:'رنگ سوم - پایان'};colorKeys.forEach(k=>colors.addColor(settings,k).name(colorNames[k]).onChange(updateColors));settings.resetColors=()=>applyPreset(settings.colorPreset);colors.add(settings,'resetColors').name('بازنشانی رنگ‌ها')
+   const colors=gui.addFolder('رنگ‌ها');const presetLabels={Default:'پیش‌فرض',Neon:'نئونی',Warm:'گرم',Cool:'سرد',Monochrome:'تک‌رنگ',Cyberpunk:'سایبرپانک'};const presetControl={mode:presetLabels[settings.colorPreset]};colors.add(presetControl,'mode',Object.values(presetLabels)).name('حالت رنگ').onChange(label=>applyPreset(Object.keys(presetLabels).find(key=>presetLabels[key]===label)));const colorNames={bgColorDown:'رنگ پس‌زمینه پایین',bgColorUp:'رنگ پس‌زمینه بالا',color1In:'رنگ اول - شروع',color1Out:'رنگ اول - پایان',color2In:'رنگ دوم - شروع',color2Out:'رنگ دوم - پایان',color3In:'رنگ سوم - شروع',color3Out:'رنگ سوم - پایان'};colorKeys.forEach(k=>colors.addColor(settings,k).name(colorNames[k]).onChange(updateColors));settings.resetColors=()=>applyPreset(settings.colorPreset);colors.add(settings,'resetColors').name('بازنشانی رنگ‌ها')
    const grain=gui.addFolder('بافت دانه‌ای');grain.add(settings,'enableGrain').name('فعال‌سازی بافت').onChange(v=>uniforms.enableGrain.value=v);add(grain,'grainIntensity',0,.3,'شدت بافت');add(grain,'grainSpeed',.1,5,'سرعت بافت');add(grain,'grainMean',-.5,.5,'میانگین');add(grain,'grainVariance',.1,1,'تغییرات')
    const blendModes=['جمع','روشنایی','هم‌پوشانی','نور نرم','فقط روشن‌تر'];grain.add(settings,'grainBlendMode',blendModes).name('حالت ترکیب').onChange(v=>uniforms.grainBlendMode.value=blendModes.indexOf(v))
    const advanced=gui.addFolder('پیشرفته');advanced.add(settings,'showGui').name('نمایش پنل تنظیمات').onChange(v=>setControlsOpen(v));advanced.add(settings,'showDebug').name('نمایش اطلاعات فنی').onChange(v=>debug.current.style.display=v?'block':'none')
@@ -109,13 +110,13 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
     const h=(bands[5]+bands[6]+bands[7])/3;high=h>high*1.05?high*.5+h*.5:high*.8+h*.2
     low=Math.max(low,kick*.6);uniforms.lowFreq.value=low;uniforms.midFreq.value=mid;uniforms.highFreq.value=high
     uniforms.kickEnergy.value=kick;uniforms.beatPhase.value=beatPhase;uniforms.bounceEffect.value=bounce
-    if(settings.showDebug&&debug.current)debug.current.textContent='Transition '+transition.toFixed(2)+' | Kick '+kick.toFixed(2)+' | Bass '+low.toFixed(2)+' | Mid '+mid.toFixed(2)+' | High '+high.toFixed(2)
+    if(settings.showDebug&&debug.current)debug.current.textContent='گذار '+transition.toFixed(2)+' | ضرب '+kick.toFixed(2)+' | بم '+low.toFixed(2)+' | میانی '+mid.toFixed(2)+' | زیر '+high.toFixed(2)
    }
    const animate=stamp=>{if(disposed)return;time+=.01;idle+=.01;uniforms.iTime.value=time;uniforms.idleAnimation.value=idle;uniforms.isPlaying.value=playingRef.current
     if(playingRef.current&&transition<1)transition=Math.min(1,transition+settings.transitionSmoothness)
     else if(!playingRef.current&&transition>0){transition=Math.max(0,transition-settings.transitionSmoothness);if(transition===0){low=mid=high=kick=0;uniforms.lowFreq.value=uniforms.midFreq.value=uniforms.highFreq.value=uniforms.kickEnergy.value=uniforms.bounceEffect.value=0}}
     uniforms.transitionFactor.value=transition;updateAudio();renderer.render(scene,camera);frames++
-    if(stamp-lastFps>=1000){if(fps.current)fps.current.textContent='FPS: '+Math.round(frames*1000/(stamp-lastFps));frames=0;lastFps=stamp}
+    if(stamp-lastFps>=1000){if(fps.current)fps.current.textContent='فریم: '+Math.round(frames*1000/(stamp-lastFps));frames=0;lastFps=stamp}
     raf=requestAnimationFrame(animate)}
    raf=requestAnimationFrame(animate)
    return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('mousemove',mouse);window.removeEventListener('keydown',onKeys);audio?.removeEventListener('play',onPlay);gui?.destroy();guiRef.current=null;if(graph.current){graph.current.source.disconnect();graph.current.analyser.disconnect();graph.current.context.close().catch(()=>{});graph.current=null}geometry?.dispose();material?.dispose();renderer?.dispose();renderer?.domElement.remove()}
@@ -125,7 +126,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
   <div className="audio-reactive-scene" ref={host} aria-hidden="true"/>
   <button className={`open-controls-button ${controlsOpen?'is-open':''}`} type="button" aria-expanded={controlsOpen} onClick={()=>setControlsOpen(open=>!open)}>{controlsOpen?'بستن کنترل‌ها':'باز کردن کنترل‌ها'}</button>
   <div className="visualizer-cursor" ref={cursor} aria-hidden="true"/>
-  <div className="visualizer-fps" ref={fps}>FPS: 0</div>
+  <div className="visualizer-fps" ref={fps}>فریم: ۰</div>
   <div className="visualizer-debug" ref={debug}/>
  </>
 }

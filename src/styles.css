@@ -799,12 +799,12 @@ button, input { font: inherit; }
 }
 @media (max-width: 390px) {
   .song-hero > .site-header {
-    width: calc(100% - 142px);
+    width: calc(100% - 146px);
     padding: 0 7px;
   }
   @keyframes song-nav-enter-mobile {
     from { width: calc(100% - 20px); }
-    to { width: calc(100% - 142px); }
+    to { width: calc(100% - 146px); }
   }
   .song-hero > .site-header .wordmark { font-size: 9px; }
   .song-hero > .site-header .main-nav { gap: 5px; }

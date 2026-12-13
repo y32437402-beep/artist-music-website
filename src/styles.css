@@ -755,3 +755,20 @@ button, input { font: inherit; }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Tablet layout: keep the full-size nav readable and move controls below it. */
+@media (max-width: 900px) {
+  .song-hero > .site-header {
+    width: calc(100% - 28px);
+    left: 14px;
+    top: 12px;
+    height: 56px;
+    padding: 0 13px;
+  }
+  .dg.ac {
+    top: 78px !important;
+    right: 14px !important;
+    max-height: calc(100svh - 92px);
+  }
+}

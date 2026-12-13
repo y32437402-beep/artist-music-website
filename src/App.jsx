@@ -69,9 +69,9 @@ function MusicPage() {
   return (
     <main className="music-page page-shell">
       <SiteHeader />
-      <section className="music-intro">
+      <section className="music-intro" dir="rtl">
         <p className="eyebrow">مجموعه آهنگ‌ها / ۰۰۱—۰۰۳</p>
-        <h1>موسیقی<span className="heading-dot">.</span></h1>
+        <h1 dir="rtl">موسیقی<span className="heading-dot">.</span></h1>
         <div className="intro-bottom">
           <p>مجموعه‌ای از تک‌آهنگ‌ها.<br />با دقت گوش کنید.</p>
           <label className="search-box">
@@ -171,7 +171,7 @@ function SongDetailPage() {
         <div className="hero-shade" />
         <div className="hero-title-block">
           <p className="hero-kicker">هنرِ شنیدن</p>
-          <h1>{song.title}<span className="heading-dot">.</span></h1>
+          <h1 dir="rtl">{song.title}<span className="heading-dot">.</span></h1>
         </div>
         <div className="hero-player-wrap">
           <div className="hero-player">
@@ -212,7 +212,7 @@ function SongDetailPage() {
 
       <audio ref={audioRef} src={song.audio} crossOrigin="anonymous" preload="metadata" />
 
-      <div className="song-lower-content">
+      <div className="song-lower-content" dir="rtl">
         <figure className="song-cover-card">
           
           <div className="song-cover-frame">

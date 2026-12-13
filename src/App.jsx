@@ -40,14 +40,16 @@ const songs = [
 ]
 
 function SiteHeader({ song = false }) {
+  const { pathname } = useLocation()
+  const isActive = path => path === '/music' ? pathname.startsWith('/music') : pathname === path
   return (
     <header className={`site-header ${song ? 'song-site-header' : ''}`}>
       <Link className="wordmark" to="/">ARTIST<span>®</span></Link>
       <nav className="main-nav" aria-label="Main navigation">
-        <Link to="/">Home</Link>
-        <Link to="/about">About</Link>
-        <Link className="active" to="/music">Music</Link>
-        <Link to="/contact">Contact</Link>
+        <Link className={isActive('/') ? 'active' : ''} to="/">Home</Link>
+        <Link className={isActive('/about') ? 'active' : ''} to="/about">About</Link>
+        <Link className={isActive('/music') ? 'active' : ''} to="/music">Music</Link>
+        <Link className={isActive('/contact') ? 'active' : ''} to="/contact">Contact</Link>
       </nav>
       <span className="header-index">INDEPENDENT MUSIC</span>
     </header>
@@ -116,7 +118,7 @@ function SongDetailPage() {
     const update = () => setCurrentTime(audio.currentTime || 0)
     const loaded = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0)
     const ended = () => setPlaying(false)
-    const failed = () => setError('This track is not available yet. Add its audio file to the music library.')
+    const failed = () => { setPlaying(false); setError('This track is not available yet. Add its audio file to the music library.') }
     audio.addEventListener('timeupdate', update)
     audio.addEventListener('loadedmetadata', loaded)
     audio.addEventListener('durationchange', loaded)

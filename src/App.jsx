@@ -1,38 +1,37 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import AudioReactiveScene from './components/AudioReactiveScene.jsx'
-import PageTransition from './components/PageTransition.jsx'
 
 const songs = [
   {
     slug: 'track-01',
-    title: 'Track 01',
-    releaseDate: 'Release date',
+    title: 'قطعه ۰۱',
+    releaseDate: 'تاریخ انتشار',
     duration: '--:--',
-    description: 'Add the official description for this single in the song data.',
-    lyrics: 'Lyrics will appear here when they are added.',
+    description: 'توضیحات این آهنگ به‌زودی اضافه می‌شود.',
+    lyrics: 'متن این آهنگ به‌زودی اضافه می‌شود.',
     cover: '',
     audio: 'https://assets.codepen.io/7558/kosikk-slow-motion.ogg',
     links: [],
   },
   {
     slug: 'track-02',
-    title: 'Track 02',
-    releaseDate: 'Release date',
+    title: 'قطعه ۰۲',
+    releaseDate: 'تاریخ انتشار',
     duration: '--:--',
-    description: 'Add the official description for this single in the song data.',
-    lyrics: 'Lyrics will appear here when they are added.',
+    description: 'توضیحات این آهنگ به‌زودی اضافه می‌شود.',
+    lyrics: 'متن این آهنگ به‌زودی اضافه می‌شود.',
     cover: '',
     audio: 'https://assets.codepen.io/7558/kosikk-slow-motion.ogg',
     links: [],
   },
   {
     slug: 'track-03',
-    title: 'Track 03',
-    releaseDate: 'Release date',
+    title: 'قطعه ۰۳',
+    releaseDate: 'تاریخ انتشار',
     duration: '--:--',
-    description: 'Add the official description for this single in the song data.',
-    lyrics: 'Lyrics will appear here when they are added.',
+    description: 'توضیحات این آهنگ به‌زودی اضافه می‌شود.',
+    lyrics: 'متن این آهنگ به‌زودی اضافه می‌شود.',
     cover: '',
     audio: 'https://assets.codepen.io/7558/kosikk-slow-motion.ogg',
     links: [],
@@ -45,13 +44,13 @@ function SiteHeader({ song = false }) {
   return (
     <header className={`site-header ${song ? 'song-site-header' : ''}`}>
       <Link className="wordmark" to="/">ARTIST<span>®</span></Link>
-      <nav className="main-nav" aria-label="Main navigation">
-        <Link className={isActive('/') ? 'active' : ''} to="/">Home</Link>
-        <Link className={isActive('/about') ? 'active' : ''} to="/about">About</Link>
-        <Link className={isActive('/music') ? 'active' : ''} to="/music">Music</Link>
-        <Link className={isActive('/contact') ? 'active' : ''} to="/contact">Contact</Link>
+      <nav className="main-nav" aria-label="ناوبری اصلی" dir="rtl">
+        <Link className={isActive('/') ? 'active' : ''} to="/">خانه</Link>
+        <Link className={isActive('/about') ? 'active' : ''} to="/about">درباره</Link>
+        <Link className={isActive('/music') ? 'active' : ''} to="/music">آهنگ‌ها</Link>
+        <Link className={isActive('/contact') ? 'active' : ''} to="/contact">تماس</Link>
       </nav>
-      <span className="header-index">INDEPENDENT MUSIC</span>
+      <span className="header-index" dir="rtl">موسیقی مستقل</span>
     </header>
   )
 }
@@ -64,26 +63,26 @@ function ScrollToTop() {
   return null
 }
 
-function MusicPage() {
+function موسیقیPage() {
   const [query, setQuery] = useState('')
   const filtered = songs.filter(song => song.title.toLowerCase().includes(query.toLowerCase()))
   return (
     <main className="music-page page-shell">
       <SiteHeader />
       <section className="music-intro">
-        <p className="eyebrow">THE DISCOGRAPHY / 001—003</p>
-        <h1>Music<span className="heading-dot">.</span></h1>
+        <p className="eyebrow">مجموعه آهنگ‌ها / ۰۰۱—۰۰۳</p>
+        <h1>موسیقی<span className="heading-dot">.</span></h1>
         <div className="intro-bottom">
-          <p>A collection of singles.<br />Listen closely.</p>
+          <p>مجموعه‌ای از تک‌آهنگ‌ها.<br />با دقت گوش کنید.</p>
           <label className="search-box">
-            <span>SEARCH TRACKS</span>
-            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by title..." />
+            <span>جست‌وجوی آهنگ</span>
+            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="جست‌وجو بر اساس نام..." />
             <span className="search-mark">↗</span>
           </label>
         </div>
       </section>
-      <section className="track-list" aria-label="Singles">
-        <div className="list-heading"><span>TRACK</span><span>RELEASE</span><span>TYPE</span><span>OPEN</span></div>
+      <section className="track-list" aria-label="فهرست آهنگ‌ها">
+        <div className="list-heading"><span>آهنگ</span><span>انتشار</span><span>نوع</span><span>مشاهده</span></div>
         {filtered.map((song, index) => (
           <Link className="track-row" to={`/music/${song.slug}`} key={song.slug}>
             <span className="track-number">{String(index + 1).padStart(2, '0')}</span>
@@ -91,13 +90,13 @@ function MusicPage() {
               <span className="track-title">{song.title}</span>
             </span>
             <span className="track-release">{song.releaseDate}</span>
-            <span className="track-type">SINGLE</span>
+            <span className="track-type">تک‌آهنگ</span>
             <span className="track-open">↗</span>
           </Link>
         ))}
-        {filtered.length === 0 && <p className="empty-state">No tracks match that search.</p>}
+        {filtered.length === 0 && <p className="empty-state">آهنگی با این عنوان پیدا نشد.</p>}
       </section>
-      <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>MADE TO BE HEARD</span></footer>
+      <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>برای شنیده‌شدن</span></footer>
     </main>
   )
 }
@@ -106,7 +105,7 @@ function SongDetailPage() {
   const { slug } = useParams()
   const song = songs.find(item => item.slug === slug)
   const audioRef = useRef(null)
-  const [playing, setPlaying] = useState(false)
+  const [playing, setپخشing] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [error, setError] = useState('')
@@ -117,8 +116,8 @@ function SongDetailPage() {
     if (!audio) return
     const update = () => setCurrentTime(audio.currentTime || 0)
     const loaded = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0)
-    const ended = () => setPlaying(false)
-    const failed = () => { setPlaying(false); setError('This track is not available yet. Add its audio file to the music library.') }
+    const ended = () => setپخشing(false)
+    const failed = () => { setپخشing(false); setError('این آهنگ هنوز در دسترس نیست.') }
     audio.addEventListener('timeupdate', update)
     audio.addEventListener('loadedmetadata', loaded)
     audio.addEventListener('durationchange', loaded)
@@ -134,27 +133,27 @@ function SongDetailPage() {
   }, [song])
 
   useEffect(() => {
-    setPlaying(false)
+    setپخشing(false)
     setCurrentTime(0)
     setDuration(0)
     setError('')
   }, [slug])
 
-  if (!song) return <main className="not-found"><SiteHeader /><h1>Track not found.</h1><Link to="/music">Back to music ↗</Link></main>
+  if (!song) return <main className="not-found"><SiteHeader /><h1>آهنگ پیدا نشد.</h1><Link to="/music">بازگشت به آهنگ‌ها ↗</Link></main>
 
-  const togglePlayback = async () => {
+  const toggleپخشback = async () => {
     const audio = audioRef.current
     if (!audio) return
     setError('')
     if (!audio.paused) {
       audio.pause()
-      setPlaying(false)
+      setپخشing(false)
     } else {
       try {
         await audio.play()
-        setPlaying(true)
+        setپخشing(true)
       } catch {
-        setError('Audio file not found. Add the MP3 file at ' + song.audio + '.')
+        setError('فایل صوتی این آهنگ پیدا نشد: ' + song.audio + '.')
       }
     }
   }
@@ -168,19 +167,19 @@ function SongDetailPage() {
     <main className="song-page">
       <section className="song-hero">
         <SiteHeader />
-        <AudioReactiveScene audioRef={audioRef} playing={playing} onTogglePlayback={togglePlayback} trackKey={song.slug} />
+        <AudioReactiveScene audioRef={audioRef} playing={playing} onToggleپخشback={toggleپخشback} trackKey={song.slug} />
         <div className="hero-shade" />
         <div className="hero-title-block">
-          <p className="hero-kicker">THE ART OF LISTENING</p>
+          <p className="hero-kicker">هنرِ شنیدن</p>
           <h1>{song.title}<span className="heading-dot">.</span></h1>
         </div>
         <div className="hero-player-wrap">
           <div className="hero-player">
             <button
               className="player-play-toggle"
-              onClick={togglePlayback}
-              aria-label={playing ? 'Pause audio' : 'Play audio'}
-              title={playing ? 'Pause' : 'Play'}
+              onClick={toggleپخشback}
+              aria-label={playing ? 'توقف پخش' : 'پخش آهنگ'}
+              title={playing ? 'توقف' : 'پخش'}
             >
               <span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>
             </button>
@@ -194,7 +193,7 @@ function SongDetailPage() {
                 step="0.1"
                 value={Math.min(currentTime, duration || 0)}
                 disabled={!duration}
-                aria-label="Seek through track"
+                aria-label="جابه‌جایی در آهنگ"
                 onChange={event => {
                   const nextTime = Number(event.target.value)
                   if (audioRef.current) {
@@ -204,18 +203,18 @@ function SongDetailPage() {
                 }}
               />
             </div>
-            <a className="download-button" href={song.audio} download={`${song.slug}.ogg`} aria-label="Download track">↓ <span>DOWNLOAD</span></a>
+            <a className="download-button" href={song.audio} download={`${song.slug}.ogg`} aria-label="دانلود آهنگ">↓ <span>دانلود</span></a>
           </div>
           {error && <p className="audio-error" role="status">{error}</p>}
         </div>
-        <div className="hero-bottom-note"><Link to="/music">← BACK TO TRACKS</Link><span className="scroll-line" /></div>
+        <div className="hero-bottom-note"><Link to="/music">← BACK TO آهنگS</Link><span className="scroll-line" /></div>
       </section>
 
       <audio ref={audioRef} src={song.audio} crossOrigin="anonymous" preload="metadata" />
 
       <div className="song-lower-content">
         <figure className="song-cover-card">
-          <Link className="cover-back-link" to="/music">← BACK TO MUSIC LIST</Link>
+          
           <div className="song-cover-frame">
             {song.cover ? (
               <img src={song.cover} alt={`${song.title} cover artwork`} />
@@ -248,26 +247,25 @@ function SongDetailPage() {
         </section>
       </div>
 
-      <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>{playing ? 'SOUND IN MOTION' : 'MADE TO BE HEARD'}</span></footer>
+      <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>{playing ? 'صدا در حرکت' : 'برای شنیده‌شدن'}</span></footer>
     </main>
   )
 }
 
 function PlaceholderPage({ title }) {
-  return <main className="not-found"><SiteHeader /><p className="eyebrow">ARTIST WEBSITE</p><h1>{title}</h1><Link to="/music">Explore music ↗</Link></main>
+  return <main className="not-found"><SiteHeader /><p className="eyebrow">وب‌سایت هنرمند</p><h1>{title}</h1><Link to="/music">رفتن به آهنگ‌ها ↗</Link></main>
 }
 
 export default function App() {
   return (
     <>
     <ScrollToTop />
-    <PageTransition />
     <Routes>
-      <Route path="/music" element={<MusicPage />} />
+      <Route path="/music" element={<موسیقیPage />} />
       <Route path="/music/:slug" element={<SongDetailPage />} />
-      <Route path="/about" element={<PlaceholderPage title="About." />} />
-      <Route path="/contact" element={<PlaceholderPage title="Contact." />} />
-      <Route path="*" element={<MusicPage />} />
+      <Route path="/about" element={<PlaceholderPage title="درباره هنرمند" />} />
+      <Route path="/contact" element={<PlaceholderPage title="ارتباط با ما" />} />
+      <Route path="*" element={<موسیقیPage />} />
     </Routes>
     </>
   )

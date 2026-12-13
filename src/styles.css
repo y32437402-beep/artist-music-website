@@ -669,80 +669,6 @@ button, input { font: inherit; }
 }
 .cover-back-link:hover { background: rgba(204,176,136,.08); transform: translateX(-2px); }
 
-/* A short 50ms analog-noise flash; it never holds or blocks the destination page. */
-.page-transition {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  background: rgba(4,4,4,.72);
-  overflow: hidden;
-}
-.page-transition.is-active {
-  opacity: 1;
-  visibility: visible;
-}
-.page-transition-grain {
-  position: absolute;
-  inset: -45%;
-  opacity: 0;
-  background-image:
-    repeating-radial-gradient(circle at 17% 31%, rgba(255,255,255,.18) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(115deg, rgba(255,255,255,.08) 0 1px, transparent 1px 4px),
-    linear-gradient(90deg, rgba(0,0,0,.2), rgba(255,255,255,.035), rgba(0,0,0,.3));
-  background-size: 7px 7px, 5px 5px, 100% 100%;
-  mix-blend-mode: screen;
-  transform: translate3d(0,0,0) scale(1.04);
-}
-.page-transition.is-active .page-transition-grain {
-  opacity: .42;
-  animation: analog-noise-burst 50ms steps(2,end) 1;
-}
-@keyframes analog-noise-burst {
-  0% { transform: translate3d(-1.5%,1%,0) scale(1.04); }
-  50% { transform: translate3d(1%,-1.5%,0) scale(1.06); }
-  100% { transform: translate3d(1.5%,1%,0) scale(1.03); }
-}
-
-@media (max-width: 760px) {
-  .song-hero > .site-header {
-    width: calc(100% - 28px);
-    left: 14px;
-    top: 12px;
-    height: 56px;
-    padding: 0 13px;
-  }
-  .dg.ac {
-    top: 78px !important;
-    right: 14px !important;
-    max-height: calc(100svh - 92px);
-  }
-  .hero-player-wrap { width: calc(100% - 32px); bottom: 50px; }
-  .hero-player { min-height: 58px; gap: 10px; padding: 9px 10px; }
-  .player-play-toggle { flex-basis: 32px; width: 32px; height: 32px; }
-  .download-button { padding-left: 10px; font-size: 8px; }
-  .player-seek { margin: 7px 0 4px; }
-}
-@media (max-width: 390px) {
-  .song-hero > .site-header { width: calc(100% - 20px); left: 10px; padding-inline: 9px; }
-  .main-nav { gap: 8px; }
-  .main-nav a { font-size: 7px; letter-spacing: .04em; }
-  .wordmark { font-size: 10px; }
-  .hero-player { gap: 7px; padding-inline: 7px; }
-  .player-play-toggle { flex-basis: 29px; width: 29px; height: 29px; }
-  .download-button { padding-left: 7px; font-size: 7px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .page-transition,
-  .page-transition.is-active,
-  .page-transition.is-active .page-transition-grain {
-    animation: none !important;
-    transition-duration: .01ms !important;
-  }
-}
-
 
 /* Tablet layout: keep the full-size nav readable and move controls below it. */
 @media (max-width: 900px) {
@@ -758,4 +684,140 @@ button, input { font: inherit; }
     right: 14px !important;
     max-height: calc(100svh - 92px);
   }
+}
+
+
+/* Song detail layout: compact the navbar and reveal its control toggle beside it. */
+.song-hero > .site-header {
+  width: min(calc(100% - 210px), 1050px);
+  height: 58px;
+  left: 20px;
+  right: auto;
+  top: 18px;
+  margin: 0;
+  transform: none;
+  animation: song-nav-enter 340ms cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes song-nav-enter {
+  from { width: min(calc(100% - 40px), 1180px); }
+  to { width: min(calc(100% - 210px), 1050px); }
+}
+.open-controls-button {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  z-index: 36;
+  width: 168px;
+  height: 58px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(220,202,175,.18);
+  border-radius: 5px;
+  color: rgba(244,229,207,.88);
+  background: rgba(12,11,10,.48);
+  backdrop-filter: blur(18px) saturate(115%);
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+  font: 10px var(--mono);
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: background .25s ease, border-color .25s ease, transform .32s cubic-bezier(.22,.61,.36,1), color .2s ease;
+  animation: controls-button-enter 420ms cubic-bezier(.22,.61,.36,1) both;
+}
+.open-controls-button:hover,
+.open-controls-button.is-open {
+  color: #f0d5a8;
+  border-color: rgba(213,176,112,.7);
+  background: rgba(20,17,13,.78);
+}
+@keyframes controls-button-enter {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.dg.ac {
+  top: 86px !important;
+  right: 20px !important;
+  z-index: 35 !important;
+  max-height: calc(100svh - 102px);
+  overflow-y: auto;
+}
+.dg.ac > .dg.main {
+  transition: opacity .22s ease, transform .22s ease;
+}
+.dg,
+.dg .c,
+.dg .property-name,
+.dg .close-button {
+  direction: rtl;
+  text-align: right;
+}
+.dg .cr { text-align: right; }
+.dg .property-name { font-family: inherit; }
+.dg .close-button { display: none; }
+
+@media (max-width: 900px) {
+  .song-hero > .site-header {
+    width: calc(100% - 166px);
+    left: 12px;
+    top: 12px;
+    height: 62px;
+    padding: 0 10px;
+    animation-name: song-nav-enter-mobile;
+  }
+  @keyframes song-nav-enter-mobile {
+    from { width: calc(100% - 28px); }
+    to { width: calc(100% - 166px); }
+  }
+  .song-hero > .site-header .main-nav {
+    gap: clamp(5px, 1.4vw, 10px);
+  }
+  .song-hero > .site-header .main-nav a {
+    padding: 7px 0;
+    font-size: 8px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .song-hero > .site-header .wordmark { font-size: 10px; letter-spacing: .12em; }
+  .open-controls-button {
+    top: 12px;
+    right: 12px;
+    width: 142px;
+    height: 62px;
+    font-size: 9px;
+  }
+  .dg.ac {
+    top: 84px !important;
+    right: 12px !important;
+    max-height: calc(100svh - 96px);
+  }
+  .site-header:not(.song-site-header) {
+    height: 62px;
+  }
+  .site-header:not(.song-site-header) .main-nav a {
+    font-size: 9px;
+  }
+}
+@media (max-width: 390px) {
+  .song-hero > .site-header {
+    width: calc(100% - 142px);
+    padding: 0 7px;
+  }
+  @keyframes song-nav-enter-mobile {
+    from { width: calc(100% - 20px); }
+    to { width: calc(100% - 142px); }
+  }
+  .song-hero > .site-header .wordmark { font-size: 9px; }
+  .song-hero > .site-header .main-nav { gap: 5px; }
+  .song-hero > .site-header .main-nav a { font-size: 7.5px; }
+  .open-controls-button { width: 122px; right: 10px; font-size: 8px; }
+  .site-header:not(.song-site-header) {
+    padding: 0 12px;
+    height: 62px;
+  }
+  .site-header:not(.song-site-header) .main-nav { gap: 8px; }
+  .site-header:not(.song-site-header) .main-nav a { font-size: 8.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .song-hero > .site-header,
+  .open-controls-button { animation: none !important; transition: none !important; }
 }

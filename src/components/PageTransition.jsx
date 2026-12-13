@@ -13,13 +13,14 @@ export default function PageTransition() {
 
   useEffect(() => {
     const clearTimers = () => {
-      timers.current.forEach(window.clearTimeout)
+      timers.current.forEach(timer => window.clearTimeout(timer))
       timers.current = []
     }
 
     const onDocumentClick = event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-      const anchor = event.target.closest?.('a[href]')
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement
+      const anchor = target?.closest('a[href]')
       if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download') || anchor.getAttribute('rel') === 'external') return
       const url = new URL(anchor.href, window.location.href)
       if (url.origin !== window.location.origin) return

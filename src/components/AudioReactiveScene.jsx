@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import * as dat from 'dat.gui'
 import fragmentShader from '../shaders/musicReactive.frag?raw'
@@ -22,7 +22,9 @@ const presets = {
   Cyberpunk:{bgColorDown:[20,0,40],bgColorUp:[0,20,40],color1In:[255,0,128],color1Out:[200,0,100],color2In:[0,255,128],color2Out:[0,200,100],color3In:[255,255,0],color3Out:[200,200,0]}
 }
 export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,trackKey}) {
- const host=useRef(null),fps=useRef(null),cursor=useRef(null),debug=useRef(null),playingRef=useRef(playing),graph=useRef(null),toggleRef=useRef(onTogglePlayback)
+ const host=useRef(null),fps=useRef(null),cursor=useRef(null),debug=useRef(null),playingRef=useRef(playing),graph=useRef(null),toggleRef=useRef(onTogglePlayback),guiRef=useRef(null)
+ const [controlsOpen,setControlsOpen]=useState(false)
+ useEffect(()=>{if(guiRef.current)guiRef.current.domElement.style.display=controlsOpen?'block':'none'},[controlsOpen])
  useEffect(()=>{playingRef.current=playing},[playing])
  useEffect(()=>{toggleRef.current=onTogglePlayback},[onTogglePlayback])
  useEffect(()=>{
@@ -60,7 +62,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
    const mouse=e=>{uniforms.iMouse.value.set(e.clientX,e.clientY);if(cursor.current){cursor.current.style.left=e.clientX+'px';cursor.current.style.top=e.clientY+'px'}}
    window.addEventListener('mousemove',mouse,{passive:true})
    updateColors()
-   gui=new dat.GUI({width:300})
+   gui=new dat.GUI({width:300});guiRef.current=gui;gui.domElement.style.display='none'
    const add=(folder,key,min,max)=>folder.add(settings,key,min,max).onChange(v=>uniforms[key].value=v)
    const animation=gui.addFolder('Animation');add(animation,'baseSpeed',.1,3);add(animation,'idleSpeed',.01,.5)
    const audioFolder=gui.addFolder('Audio Reactivity');add(audioFolder,'bassReactivity',0,3);add(audioFolder,'midReactivity',0,3);add(audioFolder,'highReactivity',0,3)
@@ -71,8 +73,8 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
    const grain=gui.addFolder('Film Grain');grain.add(settings,'enableGrain').onChange(v=>uniforms.enableGrain.value=v);add(grain,'grainIntensity',0,.3);add(grain,'grainSpeed',.1,5);add(grain,'grainMean',-.5,.5);add(grain,'grainVariance',.1,1)
    grain.add(settings,'grainBlendMode',['Addition','Screen','Overlay','Soft Light','Lighten-Only']).onChange(v=>uniforms.grainBlendMode.value=['Addition','Screen','Overlay','Soft Light','Lighten-Only'].indexOf(v))
    const advanced=gui.addFolder('Advanced');advanced.add(settings,'showGui').onChange(v=>gui.domElement.style.display=v?'block':'none');advanced.add(settings,'showDebug').onChange(v=>debug.current.style.display=v?'block':'none')
-   gui.close();applyPreset('Warm');if(debug.current)debug.current.style.display='none'
-   const onKeys=e=>{if(e.code==='Space'&&!['BUTTON','INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!document.activeElement?.isContentEditable&&!e.repeat){e.preventDefault();toggleRef.current?.()}if(e.code==='KeyG'){settings.showGui=!settings.showGui;gui.domElement.style.display=settings.showGui?'block':'none'}if(e.code==='KeyD'){settings.showDebug=!settings.showDebug;debug.current.style.display=settings.showDebug?'block':'none'}}
+   applyPreset('Warm');if(debug.current)debug.current.style.display='none'
+   const onKeys=e=>{if(e.code==='Space'&&!['BUTTON','INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!document.activeElement?.isContentEditable&&!e.repeat){e.preventDefault();toggleRef.current?.()}if(e.code==='KeyG'){setControlsOpen(open=>!open)}if(e.code==='KeyD'){settings.showDebug=!settings.showDebug;debug.current.style.display=settings.showDebug?'block':'none'}}
    window.addEventListener('keydown',onKeys)
    const ensureAudio=async()=>{if(!audio||disposed)return;if(!graph.current){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const context=new C(),analyser=context.createAnalyser();analyser.fftSize=1024;const source=context.createMediaElementSource(audio);source.connect(analyser);analyser.connect(context.destination);graph.current={context,analyser,source,data:new Uint8Array(analyser.frequencyBinCount)}}await graph.current.context.resume()}
    const onPlay=()=>ensureAudio().catch(e=>console.warn('Audio analyser unavailable',e));audio?.addEventListener('play',onPlay);if(playingRef.current)ensureAudio().catch(()=>{})
@@ -101,7 +103,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
     if(stamp-lastFps>=1000){if(fps.current)fps.current.textContent='FPS: '+Math.round(frames*1000/(stamp-lastFps));frames=0;lastFps=stamp}
     raf=requestAnimationFrame(animate)}
    raf=requestAnimationFrame(animate)
-   return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('mousemove',mouse);window.removeEventListener('keydown',onKeys);audio?.removeEventListener('play',onPlay);gui?.destroy();if(graph.current){graph.current.source.disconnect();graph.current.analyser.disconnect();graph.current.context.close().catch(()=>{});graph.current=null}geometry?.dispose();material?.dispose();renderer?.dispose();renderer?.domElement.remove()}
+   return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('mousemove',mouse);window.removeEventListener('keydown',onKeys);audio?.removeEventListener('play',onPlay);gui?.destroy();guiRef.current=null;if(graph.current){graph.current.source.disconnect();graph.current.analyser.disconnect();graph.current.context.close().catch(()=>{});graph.current=null}geometry?.dispose();material?.dispose();renderer?.dispose();renderer?.domElement.remove()}
   } catch(error){console.error('Visualizer failed to initialize',error);renderer?.dispose()}
  },[audioRef,trackKey])
  return <>

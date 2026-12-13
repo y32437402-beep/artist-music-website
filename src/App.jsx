@@ -206,7 +206,7 @@ function SongDetailPage() {
                   }
                 }}
               />
-              <span className="timeline-hint">{playing ? 'NOW PLAYING' : 'READY TO PLAY'}</span>
+              <span className="timeline-hint">{playing ? 'PLAYING' : 'READY TO PLAY'}</span>
             </div>
             <a className="download-button" href={song.audio} download={`${song.slug}.ogg`} aria-label="Download track">↓ <span>DOWNLOAD</span></a>
           </div>

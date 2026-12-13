@@ -63,7 +63,7 @@ function ScrollToTop() {
   return null
 }
 
-function موسیقیPage() {
+function MusicPage() {
   const [query, setQuery] = useState('')
   const filtered = songs.filter(song => song.title.toLowerCase().includes(query.toLowerCase()))
   return (
@@ -105,7 +105,7 @@ function SongDetailPage() {
   const { slug } = useParams()
   const song = songs.find(item => item.slug === slug)
   const audioRef = useRef(null)
-  const [playing, setپخشing] = useState(false)
+  const [playing, setPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [error, setError] = useState('')
@@ -116,8 +116,8 @@ function SongDetailPage() {
     if (!audio) return
     const update = () => setCurrentTime(audio.currentTime || 0)
     const loaded = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0)
-    const ended = () => setپخشing(false)
-    const failed = () => { setپخشing(false); setError('این آهنگ هنوز در دسترس نیست.') }
+    const ended = () => setPlaying(false)
+    const failed = () => { setPlaying(false); setError('این آهنگ هنوز در دسترس نیست.') }
     audio.addEventListener('timeupdate', update)
     audio.addEventListener('loadedmetadata', loaded)
     audio.addEventListener('durationchange', loaded)
@@ -133,7 +133,7 @@ function SongDetailPage() {
   }, [song])
 
   useEffect(() => {
-    setپخشing(false)
+    setPlaying(false)
     setCurrentTime(0)
     setDuration(0)
     setError('')
@@ -141,17 +141,17 @@ function SongDetailPage() {
 
   if (!song) return <main className="not-found"><SiteHeader /><h1>آهنگ پیدا نشد.</h1><Link to="/music">بازگشت به آهنگ‌ها ↗</Link></main>
 
-  const toggleپخشback = async () => {
+  const togglePlayback = async () => {
     const audio = audioRef.current
     if (!audio) return
     setError('')
     if (!audio.paused) {
       audio.pause()
-      setپخشing(false)
+      setPlaying(false)
     } else {
       try {
         await audio.play()
-        setپخشing(true)
+        setPlaying(true)
       } catch {
         setError('فایل صوتی این آهنگ پیدا نشد: ' + song.audio + '.')
       }
@@ -166,8 +166,8 @@ function SongDetailPage() {
   return (
     <main className="song-page">
       <section className="song-hero">
-        <SiteHeader />
-        <AudioReactiveScene audioRef={audioRef} playing={playing} onToggleپخشback={toggleپخشback} trackKey={song.slug} />
+        <SiteHeader song />
+        <AudioReactiveScene audioRef={audioRef} playing={playing} onTogglePlayback={togglePlayback} trackKey={song.slug} />
         <div className="hero-shade" />
         <div className="hero-title-block">
           <p className="hero-kicker">هنرِ شنیدن</p>
@@ -177,7 +177,7 @@ function SongDetailPage() {
           <div className="hero-player">
             <button
               className="player-play-toggle"
-              onClick={toggleپخشback}
+              onClick={togglePlayback}
               aria-label={playing ? 'توقف پخش' : 'پخش آهنگ'}
               title={playing ? 'توقف' : 'پخش'}
             >
@@ -207,7 +207,7 @@ function SongDetailPage() {
           </div>
           {error && <p className="audio-error" role="status">{error}</p>}
         </div>
-        <div className="hero-bottom-note"><Link to="/music">← BACK TO آهنگS</Link><span className="scroll-line" /></div>
+        <div className="hero-bottom-note"><span className="scroll-line" /></div>
       </section>
 
       <audio ref={audioRef} src={song.audio} crossOrigin="anonymous" preload="metadata" />
@@ -217,7 +217,7 @@ function SongDetailPage() {
           
           <div className="song-cover-frame">
             {song.cover ? (
-              <img src={song.cover} alt={`${song.title} cover artwork`} />
+              <img src={song.cover} alt={`تصویر جلد ${song.title}`} />
             ) : (
               <div className="cover-placeholder">
                 <span className="cover-monogram">A.</span>
@@ -228,7 +228,7 @@ function SongDetailPage() {
           <figcaption className="cover-caption-title">{song.title}</figcaption>
         </figure>
 
-        <section className="lyrics-section" aria-label="Lyrics">
+        <section className="lyrics-section" aria-label="متن آهنگ">
           <button
             className="lyrics-disclosure-trigger"
             type="button"
@@ -237,7 +237,7 @@ function SongDetailPage() {
           >
             <span className="lyrics-preview">{song.lyrics.slice(0, 150)}{song.lyrics.length > 150 ? '…' : ''}</span>
             <span className="lyrics-toggle-label">
-              {lyricsOpen ? 'بستن متن آهنگ' : 'برای دیدن متن کامل کلیک کنید'}
+              {lyricsOpen ? 'بستن متن آهنگ' : 'برای خواندن ادامهٔ متن بزنید'}
               <span className={lyricsOpen ? 'is-open' : ''} aria-hidden="true">⌄</span>
             </span>
           </button>
@@ -261,11 +261,11 @@ export default function App() {
     <>
     <ScrollToTop />
     <Routes>
-      <Route path="/music" element={<موسیقیPage />} />
+      <Route path="/music" element={<MusicPage />} />
       <Route path="/music/:slug" element={<SongDetailPage />} />
       <Route path="/about" element={<PlaceholderPage title="درباره هنرمند" />} />
       <Route path="/contact" element={<PlaceholderPage title="ارتباط با ما" />} />
-      <Route path="*" element={<موسیقیPage />} />
+      <Route path="*" element={<MusicPage />} />
     </Routes>
     </>
   )

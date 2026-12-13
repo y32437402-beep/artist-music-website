@@ -111,6 +111,7 @@ function SongDetailPage() {
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [error, setError] = useState('')
+  const [lyricsOpen, setLyricsOpen] = useState(false)
 
   useEffect(() => {
     const audio = audioRef.current
@@ -171,10 +172,6 @@ function SongDetailPage() {
         <AudioReactiveScene audioRef={audioRef} playing={playing} onTogglePlayback={togglePlayback} trackKey={song.slug} />
         <button className="codepen-play-button" onClick={togglePlayback} aria-label={playing ? "Stop audio" : "Play audio"}>{playing ? "STOP" : "PLAY"}</button>
         <div className="hero-shade" />
-        <div className="hero-control-row">
-          <span className="eyebrow">NOW PLAYING</span>
-          <span className="hero-track-index">{song.artist}</span>
-        </div>
         <div className="hero-title-block">
           <p className="hero-kicker">THE ART OF LISTENING</p>
           <h1>{song.title}<span className="heading-dot">.</span></h1>
@@ -183,16 +180,35 @@ function SongDetailPage() {
         <div className="hero-player-wrap">
           <div className="hero-player">
             <button
-              className="timeline-toggle"
+              className="player-play-toggle"
               onClick={togglePlayback}
               aria-label={playing ? 'Pause audio' : 'Play audio'}
               title={playing ? 'Pause' : 'Play'}
             >
-              <span className="player-times"><span>{format(currentTime)}</span><span>{duration ? format(duration) : song.duration}</span></span>
-              <span className="timeline-track"><span className="timeline-progress" style={{ width: duration ? `${Math.min(100, (currentTime / duration) * 100)}%` : '0%' }} /></span>
-              <span className="timeline-hint">{playing ? 'PLAYING — CLICK TO PAUSE' : 'CLICK TO PLAY'}</span>
+              <span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>
             </button>
-            <a className="download-button" href={song.audio} download="kosikk-slow-motion.ogg" aria-label="Download test audio">↓ <span>DOWNLOAD</span></a>
+            <div className="player-track">
+              <div className="player-times"><span>{format(currentTime)}</span><span>{duration ? format(duration) : song.duration}</span></div>
+              <input
+                className="player-seek"
+                type="range"
+                min="0"
+                max={duration || 0}
+                step="0.1"
+                value={Math.min(currentTime, duration || 0)}
+                disabled={!duration}
+                aria-label="Seek through track"
+                onChange={event => {
+                  const nextTime = Number(event.target.value)
+                  if (audioRef.current) {
+                    audioRef.current.currentTime = nextTime
+                    setCurrentTime(nextTime)
+                  }
+                }}
+              />
+              <span className="timeline-hint">{playing ? 'NOW PLAYING' : 'READY TO PLAY'}</span>
+            </div>
+            <a className="download-button" href={song.audio} download={`${song.slug}.ogg`} aria-label="Download track">↓ <span>DOWNLOAD</span></a>
           </div>
           {error && <p className="audio-error" role="status">{error}</p>}
         </div>
@@ -203,6 +219,7 @@ function SongDetailPage() {
 
       <div className="song-lower-content">
         <figure className="song-cover-card">
+          <Link className="cover-back-link" to="/music">← BACK TO MUSIC LIST</Link>
           <div className="song-cover-frame">
             {song.cover ? (
               <img src={song.cover} alt={`${song.title} cover artwork`} />
@@ -217,13 +234,21 @@ function SongDetailPage() {
         </figure>
 
         <section className="lyrics-section" aria-label="Lyrics">
-          <details className="lyrics-disclosure">
-            <summary>
-              <span className="lyrics-preview">{song.lyrics.slice(0, 150)}{song.lyrics.length > 150 ? '…' : ''}</span>
-              <span className="lyrics-toggle-label">برای دیدن متن کامل کلیک کنید <span aria-hidden="true">⌄</span></span>
-            </summary>
+          <button
+            className="lyrics-disclosure-trigger"
+            type="button"
+            aria-expanded={lyricsOpen}
+            onClick={() => setLyricsOpen(open => !open)}
+          >
+            <span className="lyrics-preview">{song.lyrics.slice(0, 150)}{song.lyrics.length > 150 ? '…' : ''}</span>
+            <span className="lyrics-toggle-label">
+              {lyricsOpen ? 'بستن متن آهنگ' : 'برای دیدن متن کامل کلیک کنید'}
+              <span className={lyricsOpen ? 'is-open' : ''} aria-hidden="true">⌄</span>
+            </span>
+          </button>
+          <div className={`lyrics-expand ${lyricsOpen ? 'is-open' : ''}`} aria-hidden={!lyricsOpen}>
             <div className="lyrics-full"><p>{song.lyrics}</p></div>
-          </details>
+          </div>
         </section>
       </div>
 

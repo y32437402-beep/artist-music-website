@@ -55,6 +55,42 @@ function SiteHeader({ song = false }) {
   )
 }
 
+
+function HomePage() {
+  const videoRef = useRef(null)
+  const [videoReady, setVideoReady] = useState(false)
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    const play = video.play()
+    if (play?.catch) play.catch(() => {})
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      video.pause()
+      setVideoReady(true)
+    }
+  }, [])
+  return (
+    <main className="home-page">
+      <section className="home-hero">
+        <div className="home-media" aria-hidden="true">
+          <video ref={videoRef} className={`home-video ${videoReady ? 'is-ready' : ''}`} src="/hero-loop.mp4" autoPlay muted loop playsInline preload="auto" onCanPlay={() => setVideoReady(true)} />
+          <div className="home-scrim" />
+        </div>
+        <SiteHeader />
+        <div className="home-content">
+          <p className="home-eyebrow"><span /> INDEPENDENT ARTIST · OFFICIAL WEBSITE</p>
+          <p className="home-persian-kicker" dir="rtl">موسیقی، فراتر از کلمات</p>
+          <h1 className="home-title">A SOUND<br /><span>OF ITS OWN.</span></h1>
+          <p className="home-description">Discover the music, the stories, and the moments behind every sound. A personal space for honest music and creative expression.</p>
+          <p className="home-persian-line" dir="rtl">هر آهنگ، روایتی تازه؛ هر صدا، بخشی از یک داستان.</p>
+          <Link className="home-music-cta" to="/music" dir="rtl"><span>رفتن به سمت آهنگ‌ها</span><span className="home-cta-arrow" aria-hidden="true">↗</span></Link>
+        </div>
+        <div className="home-bottom-meta"><span>OFFICIAL MUSIC SPACE</span><span>SCROLL TO EXPLORE <i aria-hidden="true">↓</i></span></div>
+      </section>
+    </main>
+  )
+}
+
 function ScrollToTop() {
   const location = useLocation()
   useEffect(() => {
@@ -261,11 +297,12 @@ export default function App() {
     <>
     <ScrollToTop />
     <Routes>
+      <Route path="/" element={<HomePage />} />
       <Route path="/music" element={<MusicPage />} />
       <Route path="/music/:slug" element={<SongDetailPage />} />
       <Route path="/about" element={<PlaceholderPage title="درباره هنرمند" />} />
       <Route path="/contact" element={<PlaceholderPage title="ارتباط با ما" />} />
-      <Route path="*" element={<MusicPage />} />
+      <Route path="*" element={<HomePage />} />
     </Routes>
     </>
   )

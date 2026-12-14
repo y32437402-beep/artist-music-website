@@ -110,7 +110,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
     const h=(bands[5]+bands[6]+bands[7])/3;high=h>high*1.05?high*.5+h*.5:high*.8+h*.2
     low=Math.max(low,kick*.6);uniforms.lowFreq.value=low;uniforms.midFreq.value=mid;uniforms.highFreq.value=high
     uniforms.kickEnergy.value=kick;uniforms.beatPhase.value=beatPhase;uniforms.bounceEffect.value=bounce
-    if(settings.showDebug&&debug.current)debug.current.textContent='Transition '+transition.toFixed(2)+' | ضرب '+kick.toFixed(2)+' | بم '+low.toFixed(2)+' | میانی '+mid.toFixed(2)+' | زیر '+high.toFixed(2)
+    if(settings.showDebug&&debug.current)debug.current.textContent='Transition '+transition.toFixed(2)+' | Beat '+kick.toFixed(2)+' | Bass '+low.toFixed(2)+' | Mid '+mid.toFixed(2)+' | Treble '+high.toFixed(2)
    }
    const animate=stamp=>{if(disposed)return;time+=.01;idle+=.01;uniforms.iTime.value=time;uniforms.idleAnimation.value=idle;uniforms.isPlaying.value=playingRef.current
     if(playingRef.current&&transition<1)transition=Math.min(1,transition+settings.transitionSmoothness)
@@ -126,7 +126,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
   <div className="audio-reactive-scene" ref={host} aria-hidden="true"/>
   <button className={`open-controls-button ${controlsOpen?'is-open':''}`} type="button" aria-expanded={controlsOpen} onClick={()=>setControlsOpen(open=>!open)}>{controlsOpen?'CLOSE CONTROLS':'OPEN CONTROLS'}</button>
   <div className="visualizer-cursor" ref={cursor} aria-hidden="true"/>
-  <div className="visualizer-fps" ref={fps}>فریم: ۰</div>
+  <div className="visualizer-fps" ref={fps}>FPS: 0</div>
   <div className="visualizer-debug" ref={debug}/>
  </>
 }

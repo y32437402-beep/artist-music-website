@@ -5,33 +5,33 @@ import AudioReactiveScene from './components/AudioReactiveScene.jsx'
 const songs = [
   {
     slug: 'track-01',
-    title: 'قطعه ۰۱',
-    releaseDate: 'تاریخ انتشار',
+    title: 'TRACK 01',
+    releaseDate: 'Release date',
     duration: '--:--',
-    description: 'توضیحات این آهنگ به‌زودی اضافه می‌شود.',
-    lyrics: 'متن این آهنگ به‌زودی اضافه می‌شود.',
+    description: 'Details for this track will be added soon.',
+    lyrics: 'Lyrics will be added soon.',
     cover: '',
     audio: 'https://assets.codepen.io/7558/kosikk-slow-motion.ogg',
     links: [],
   },
   {
     slug: 'track-02',
-    title: 'قطعه ۰۲',
-    releaseDate: 'تاریخ انتشار',
+    title: 'TRACK 02',
+    releaseDate: 'Release date',
     duration: '--:--',
-    description: 'توضیحات این آهنگ به‌زودی اضافه می‌شود.',
-    lyrics: 'متن این آهنگ به‌زودی اضافه می‌شود.',
+    description: 'Details for this track will be added soon.',
+    lyrics: 'Lyrics will be added soon.',
     cover: '',
     audio: 'https://assets.codepen.io/7558/kosikk-slow-motion.ogg',
     links: [],
   },
   {
     slug: 'track-03',
-    title: 'قطعه ۰۳',
-    releaseDate: 'تاریخ انتشار',
+    title: 'TRACK 03',
+    releaseDate: 'Release date',
     duration: '--:--',
-    description: 'توضیحات این آهنگ به‌زودی اضافه می‌شود.',
-    lyrics: 'متن این آهنگ به‌زودی اضافه می‌شود.',
+    description: 'Details for this track will be added soon.',
+    lyrics: 'Lyrics will be added soon.',
     cover: '',
     audio: 'https://assets.codepen.io/7558/kosikk-slow-motion.ogg',
     links: [],
@@ -57,34 +57,16 @@ function SiteHeader({ song = false }) {
 
 
 function HomePage() {
-  const videoRef = useRef(null)
-  const [videoReady, setVideoReady] = useState(false)
-
-  useEffect(() => {
-    const video = videoRef.current
-    if (!video) return
-    const play = video.play()
-    if (play?.catch) play.catch(() => {})
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      video.pause()
-      setVideoReady(true)
-    }
-  }, [])
-
   return (
     <main className="home-page">
       <section className="home-hero">
         <div className="home-media" aria-hidden="true">
-          <video
-            ref={videoRef}
-            className={`home-video ${videoReady ? 'is-ready' : ''}`}
-            src="/hero-loop.mp4"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            onCanPlay={() => setVideoReady(true)}
+          <div className="home-ambient" />
+          <img
+            className="home-portrait"
+            src="/artist-portrait.jpg"
+            alt=""
+            fetchPriority="high"
           />
           <div className="home-scrim" />
         </div>
@@ -102,11 +84,11 @@ function HomePage() {
             Enter the world of sound, emotion, and stories.
             Discover the latest releases and explore the music.
           </p>
-          <p className="home-persian-line" dir="rtl">
-            اینجا خانه‌ی صداها، روایت‌ها و لحظه‌های موسیقی است.
+          <p className="home-persian-line">
+            A space for sound, stories, and moments that stay with you.
           </p>
-          <Link className="home-music-cta" to="/music" dir="rtl">
-            <span>رفتن به سمت آهنگ‌ها</span>
+          <Link className="home-music-cta" to="/music">
+            <span>EXPLORE THE MUSIC</span>
             <span className="home-cta-arrow" aria-hidden="true">↗</span>
           </Link>
         </div>
@@ -134,20 +116,20 @@ function MusicPage() {
   return (
     <main className="music-page page-shell">
       <SiteHeader />
-      <section className="music-intro" dir="rtl">
-        <p className="eyebrow">مجموعه آهنگ‌ها / ۰۰۱—۰۰۳</p>
-        <h1 dir="rtl">موسیقی<span className="heading-dot">.</span></h1>
+      <section className="music-intro" dir="ltr">
+        <p className="eyebrow">MUSIC COLLECTION / 001—003</p>
+        <h1 dir="ltr">MUSIC<span className="heading-dot">.</span></h1>
         <div className="intro-bottom">
-          <p>مجموعه‌ای از تک‌آهنگ‌ها.<br />با دقت گوش کنید.</p>
+          <p>A collection of independent releases.<br />Listen closely.</p>
           <label className="search-box">
-            <span>جست‌وجوی آهنگ</span>
-            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="جست‌وجو بر اساس نام..." />
+            <span>SEARCH TRACKS</span>
+            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by title..." />
             <span className="search-mark">↗</span>
           </label>
         </div>
       </section>
-      <section className="track-list" aria-label="فهرست آهنگ‌ها">
-        <div className="list-heading"><span>آهنگ</span><span>انتشار</span><span>نوع</span><span>مشاهده</span></div>
+      <section className="track-list" aria-label="Track list">
+        <div className="list-heading"><span>TRACK</span><span>RELEASE</span><span>TYPE</span><span>OPEN</span></div>
         {filtered.map((song, index) => (
           <Link className="track-row" to={`/music/${song.slug}`} key={song.slug}>
             <span className="track-number">{String(index + 1).padStart(2, '0')}</span>
@@ -155,13 +137,13 @@ function MusicPage() {
               <span className="track-title">{song.title}</span>
             </span>
             <span className="track-release">{song.releaseDate}</span>
-            <span className="track-type">تک‌آهنگ</span>
+            <span className="track-type">تک‌TRACK</span>
             <span className="track-open">↗</span>
           </Link>
         ))}
-        {filtered.length === 0 && <p className="empty-state">آهنگی با این عنوان پیدا نشد.</p>}
+        {filtered.length === 0 && <p className="empty-state">TRACKی با این عنوان پیدا نشد.</p>}
       </section>
-      <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>برای شنیده‌شدن</span></footer>
+      <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>MADE TO BE HEARD</span></footer>
     </main>
   )
 }
@@ -182,7 +164,7 @@ function SongDetailPage() {
     const update = () => setCurrentTime(audio.currentTime || 0)
     const loaded = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0)
     const ended = () => setPlaying(false)
-    const failed = () => { setPlaying(false); setError('این آهنگ هنوز در دسترس نیست.') }
+    const failed = () => { setPlaying(false); setError('این TRACK هنوز در دسترس نیست.') }
     audio.addEventListener('timeupdate', update)
     audio.addEventListener('loadedmetadata', loaded)
     audio.addEventListener('durationchange', loaded)
@@ -204,7 +186,7 @@ function SongDetailPage() {
     setError('')
   }, [slug])
 
-  if (!song) return <main className="not-found"><SiteHeader /><h1>آهنگ پیدا نشد.</h1><Link to="/music">بازگشت به آهنگ‌ها ↗</Link></main>
+  if (!song) return <main className="not-found"><SiteHeader /><h1>TRACK پیدا نشد.</h1><Link to="/music">بازگشت به TRACK‌ها ↗</Link></main>
 
   const togglePlayback = async () => {
     const audio = audioRef.current
@@ -218,7 +200,7 @@ function SongDetailPage() {
         await audio.play()
         setPlaying(true)
       } catch {
-        setError('فایل صوتی این آهنگ پیدا نشد: ' + song.audio + '.')
+        setError('فایل صوتی این TRACK پیدا نشد: ' + song.audio + '.')
       }
     }
   }
@@ -235,16 +217,16 @@ function SongDetailPage() {
         <AudioReactiveScene audioRef={audioRef} playing={playing} onTogglePlayback={togglePlayback} trackKey={song.slug} />
         <div className="hero-shade" />
         <div className="hero-title-block">
-          <p className="hero-kicker">هنرِ شنیدن</p>
-          <h1 dir="rtl">{song.title}<span className="heading-dot">.</span></h1>
+          <p className="hero-kicker">THE ART OF LISTENING</p>
+          <h1 dir="ltr">{song.title}<span className="heading-dot">.</span></h1>
         </div>
         <div className="hero-player-wrap">
           <div className="hero-player">
             <button
               className="player-play-toggle"
               onClick={togglePlayback}
-              aria-label={playing ? 'توقف پخش' : 'پخش آهنگ'}
-              title={playing ? 'توقف' : 'پخش'}
+              aria-label={playing ? 'PAUSE TRACK' : 'PLAY TRACK'}
+              title={playing ? 'PAUSE' : 'PLAY'}
             >
               <span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>
             </button>
@@ -258,7 +240,7 @@ function SongDetailPage() {
                 step="0.1"
                 value={Math.min(currentTime, duration || 0)}
                 disabled={!duration}
-                aria-label="جابه‌جایی در آهنگ"
+                aria-label="جابه‌جایی در TRACK"
                 onChange={event => {
                   const nextTime = Number(event.target.value)
                   if (audioRef.current) {
@@ -268,7 +250,7 @@ function SongDetailPage() {
                 }}
               />
             </div>
-            <a className="download-button" href={song.audio} download={`${song.slug}.ogg`} aria-label="دانلود آهنگ">↓ <span>دانلود</span></a>
+            <a className="download-button" href={song.audio} download={`${song.slug}.ogg`} aria-label="DOWNLOAD TRACK">↓ <span>DOWNLOAD</span></a>
           </div>
           {error && <p className="audio-error" role="status">{error}</p>}
         </div>
@@ -277,12 +259,12 @@ function SongDetailPage() {
 
       <audio ref={audioRef} src={song.audio} crossOrigin="anonymous" preload="metadata" />
 
-      <div className="song-lower-content" dir="rtl">
+      <div className="song-lower-content" dir="ltr">
         <figure className="song-cover-card">
           
           <div className="song-cover-frame">
             {song.cover ? (
-              <img src={song.cover} alt={`تصویر جلد ${song.title}`} />
+              <img src={song.cover} alt={`${song.title} cover artwork`} />
             ) : (
               <div className="cover-placeholder">
                 <span className="cover-monogram">A.</span>
@@ -293,7 +275,7 @@ function SongDetailPage() {
           <figcaption className="cover-caption-title">{song.title}</figcaption>
         </figure>
 
-        <section className="lyrics-section" aria-label="متن آهنگ">
+        <section className="lyrics-section" aria-label="متن TRACK">
           <button
             className="lyrics-disclosure-trigger"
             type="button"
@@ -302,7 +284,7 @@ function SongDetailPage() {
           >
             <span className="lyrics-preview">{song.lyrics.slice(0, 150)}{song.lyrics.length > 150 ? '…' : ''}</span>
             <span className="lyrics-toggle-label">
-              {lyricsOpen ? 'بستن متن آهنگ' : 'برای خواندن ادامهٔ متن بزنید'}
+              {lyricsOpen ? 'بستن متن TRACK' : 'READ FULL LYRICS'}
               <span className={lyricsOpen ? 'is-open' : ''} aria-hidden="true">⌄</span>
             </span>
           </button>
@@ -312,13 +294,13 @@ function SongDetailPage() {
         </section>
       </div>
 
-      <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>{playing ? 'صدا در حرکت' : 'برای شنیده‌شدن'}</span></footer>
+      <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>{playing ? 'SOUND IN MOTION' : 'MADE TO BE HEARD'}</span></footer>
     </main>
   )
 }
 
 function PlaceholderPage({ title }) {
-  return <main className="not-found"><SiteHeader /><p className="eyebrow">وب‌سایت هنرمند</p><h1>{title}</h1><Link to="/music">رفتن به آهنگ‌ها ↗</Link></main>
+  return <main className="not-found"><SiteHeader /><p className="eyebrow">ARTIST WEBSITE</p><h1>{title}</h1><Link to="/music">رفتن به TRACK‌ها ↗</Link></main>
 }
 
 export default function App() {
@@ -329,8 +311,8 @@ export default function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/music" element={<MusicPage />} />
       <Route path="/music/:slug" element={<SongDetailPage />} />
-      <Route path="/about" element={<PlaceholderPage title="درباره هنرمند" />} />
-      <Route path="/contact" element={<PlaceholderPage title="ارتباط با ما" />} />
+      <Route path="/about" element={<PlaceholderPage title="ABOUT THE ARTIST" />} />
+      <Route path="/contact" element={<PlaceholderPage title="CONTACT" />} />
       <Route path="*" element={<HomePage />} />
     </Routes>
     </>

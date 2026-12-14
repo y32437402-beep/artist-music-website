@@ -11,7 +11,7 @@ const initial = {
   colorPreset:'Warm',bgColorDown:[40,20,10],bgColorUp:[20,10,5],
   color1In:[255,200,0],color1Out:[255,100,0],color2In:[255,100,100],color2Out:[200,50,50],
   color3In:[255,150,50],color3Out:[200,100,0],enableGrain:true,grainIntensity:.075,
-  grainSpeed:2,grainMean:0,grainVariance:.5,grainBlendMode:'جمع',showGui:true,showDebug:false
+  grainSpeed:2,grainMean:0,grainVariance:.5,grainBlendMode:'Additive',showGui:true,showDebug:false
 }
 const presets = {
   Default:{bgColorDown:[51,25,25],bgColorUp:[25,25,51],color1In:[255,128,0],color1Out:[255,0,0],color2In:[0,128,255],color2Out:[0,0,255],color3In:[0,255,128],color3Out:[0,200,100]},
@@ -80,15 +80,15 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
    updateColors()
    gui=new dat.GUI({width:300});guiRef.current=gui;gui.domElement.style.display='none';gui.domElement.style.opacity='0';gui.domElement.style.transform='translateY(-8px)'
    const add=(folder,key,min,max,label)=>folder.add(settings,key,min,max).name(label).onChange(v=>uniforms[key].value=v)
-   const animation=gui.addFolder('حرکت');add(animation,'baseSpeed',.1,3,'سرعت حرکت');add(animation,'idleSpeed',.01,.5,'سرعت در حالت انتظار')
-   const audioFolder=gui.addFolder('واکنش به موسیقی');add(audioFolder,'bassReactivity',0,3,'واکنش به صدای بم');add(audioFolder,'midReactivity',0,3,'واکنش به صدای میانی');add(audioFolder,'highReactivity',0,3,'واکنش به صدای زیر')
-   const kickFolder=gui.addFolder('ضرب و ریتم');add(kickFolder,'kickReactivity',0,3,'قدرت ضرب');add(kickFolder,'bounceIntensity',0,1,'شدت جهش');add(kickFolder,'rippleIntensity',0,2,'شدت موج')
-   const trans=gui.addFolder('تنظیمات گذار');add(trans,'idleWaveHeight',0,.1,'ارتفاع موج انتظار');trans.add(settings,'transitionSmoothness',.01,.1).name('نرمی تغییر')
-   const visual=gui.addFolder('تنظیمات تصویر');add(visual,'waveIntensity',.01,1,'شدت موج');add(visual,'waveComplexity',.5,3,'پیچیدگی موج');add(visual,'lineThickness',.5,3,'ضخامت خط');add(visual,'lineStraightness',.1,5,'میزان صافی خط')
-   const colors=gui.addFolder('رنگ‌ها');const presetLabels={Default:'پیش‌فرض',Neon:'نئونی',Warm:'گرم',Cool:'سرد',Monochrome:'تک‌رنگ',Cyberpunk:'سایبرپانک'};const presetControl={mode:presetLabels[settings.colorPreset]};colors.add(presetControl,'mode',Object.values(presetLabels)).name('حالت رنگ').onChange(label=>applyPreset(Object.keys(presetLabels).find(key=>presetLabels[key]===label)));const colorNames={bgColorDown:'رنگ پس‌زمینه پایین',bgColorUp:'رنگ پس‌زمینه بالا',color1In:'رنگ اول - شروع',color1Out:'رنگ اول - پایان',color2In:'رنگ دوم - شروع',color2Out:'رنگ دوم - پایان',color3In:'رنگ سوم - شروع',color3Out:'رنگ سوم - پایان'};colorKeys.forEach(k=>colors.addColor(settings,k).name(colorNames[k]).onChange(updateColors));settings.resetColors=()=>applyPreset(settings.colorPreset);colors.add(settings,'resetColors').name('بازنشانی رنگ‌ها')
-   const grain=gui.addFolder('بافت دانه‌ای');grain.add(settings,'enableGrain').name('فعال‌سازی بافت').onChange(v=>uniforms.enableGrain.value=v);add(grain,'grainIntensity',0,.3,'شدت بافت');add(grain,'grainSpeed',.1,5,'سرعت بافت');add(grain,'grainMean',-.5,.5,'میانگین');add(grain,'grainVariance',.1,1,'تغییرات')
-   const blendModes=['جمع','روشنایی','هم‌پوشانی','نور نرم','فقط روشن‌تر'];grain.add(settings,'grainBlendMode',blendModes).name('حالت ترکیب').onChange(v=>uniforms.grainBlendMode.value=blendModes.indexOf(v))
-   const advanced=gui.addFolder('پیشرفته');advanced.add(settings,'showGui').name('نمایش پنل تنظیمات').onChange(v=>setControlsOpen(v));advanced.add(settings,'showDebug').name('نمایش اطلاعات فنی').onChange(v=>debug.current.style.display=v?'block':'none')
+   const animation=gui.addFolder('Motion');add(animation,'baseSpeed',.1,3,'Motion speed');add(animation,'idleSpeed',.01,.5,'Idle speed')
+   const audioFolder=gui.addFolder('Music response');add(audioFolder,'bassReactivity',0,3,'Bass response');add(audioFolder,'midReactivity',0,3,'Mid response');add(audioFolder,'highReactivity',0,3,'Treble response')
+   const kickFolder=gui.addFolder('Beat & rhythm');add(kickFolder,'kickReactivity',0,3,'Beat strength');add(kickFolder,'bounceIntensity',0,1,'Bounce intensity');add(kickFolder,'rippleIntensity',0,2,'Wave intensity')
+   const trans=gui.addFolder('Transition settings');add(trans,'idleWaveHeight',0,.1,'Idle wave height');trans.add(settings,'transitionSmoothness',.01,.1).name('Transition smoothness')
+   const visual=gui.addFolder('Visual settings');add(visual,'waveIntensity',.01,1,'Wave intensity');add(visual,'waveComplexity',.5,3,'Wave complexity');add(visual,'lineThickness',.5,3,'Line thickness');add(visual,'lineStraightness',.1,5,'Line smoothness')
+   const colors=gui.addFolder('Colors');const presetLabels={Default:'Default',Neon:'Neon',Warm:'Warm',Cool:'Cool',Monochrome:'Monochrome',Cyberpunk:'Cyberpunk'};const presetControl={mode:presetLabels[settings.colorPreset]};colors.add(presetControl,'mode',Object.values(presetLabels)).name('Color mode').onChange(label=>applyPreset(Object.keys(presetLabels).find(key=>presetLabels[key]===label)));const colorNames={bgColorDown:'Background color — bottom',bgColorUp:'Background color — top',color1In:'Color 1 — start',color1Out:'Color 1 — end',color2In:'Color 2 — start',color2Out:'Color 2 — end',color3In:'Color 3 — start',color3Out:'Color 3 — end'};colorKeys.forEach(k=>colors.addColor(settings,k).name(colorNames[k]).onChange(updateColors));settings.resetColors=()=>applyPreset(settings.colorPreset);colors.add(settings,'resetColors').name('Reset colors')
+   const grain=gui.addFolder('Grain texture');grain.add(settings,'enableGrain').name('Enable grain').onChange(v=>uniforms.enableGrain.value=v);add(grain,'grainIntensity',0,.3,'Grain intensity');add(grain,'grainSpeed',.1,5,'Grain speed');add(grain,'grainMean',-.5,.5,'Mean');add(grain,'grainVariance',.1,1,'Variance')
+   const blendModes=['Additive','Lighten','Overlay','Soft light','Lighten only'];grain.add(settings,'grainBlendMode',blendModes).name('Blend mode').onChange(v=>uniforms.grainBlendMode.value=blendModes.indexOf(v))
+   const advanced=gui.addFolder('Advanced');advanced.add(settings,'showGui').name('Show settings panel').onChange(v=>setControlsOpen(v));advanced.add(settings,'showDebug').name('Show debug info').onChange(v=>debug.current.style.display=v?'block':'none')
    applyPreset('Warm');if(debug.current)debug.current.style.display='none'
    const onKeys=e=>{if(e.code==='Space'&&!['BUTTON','INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!document.activeElement?.isContentEditable&&!e.repeat){e.preventDefault();toggleRef.current?.()}if(e.code==='KeyG'){setControlsOpen(open=>!open)}if(e.code==='KeyD'){settings.showDebug=!settings.showDebug;debug.current.style.display=settings.showDebug?'block':'none'}}
    window.addEventListener('keydown',onKeys)
@@ -110,13 +110,13 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
     const h=(bands[5]+bands[6]+bands[7])/3;high=h>high*1.05?high*.5+h*.5:high*.8+h*.2
     low=Math.max(low,kick*.6);uniforms.lowFreq.value=low;uniforms.midFreq.value=mid;uniforms.highFreq.value=high
     uniforms.kickEnergy.value=kick;uniforms.beatPhase.value=beatPhase;uniforms.bounceEffect.value=bounce
-    if(settings.showDebug&&debug.current)debug.current.textContent='گذار '+transition.toFixed(2)+' | ضرب '+kick.toFixed(2)+' | بم '+low.toFixed(2)+' | میانی '+mid.toFixed(2)+' | زیر '+high.toFixed(2)
+    if(settings.showDebug&&debug.current)debug.current.textContent='Transition '+transition.toFixed(2)+' | ضرب '+kick.toFixed(2)+' | بم '+low.toFixed(2)+' | میانی '+mid.toFixed(2)+' | زیر '+high.toFixed(2)
    }
    const animate=stamp=>{if(disposed)return;time+=.01;idle+=.01;uniforms.iTime.value=time;uniforms.idleAnimation.value=idle;uniforms.isPlaying.value=playingRef.current
     if(playingRef.current&&transition<1)transition=Math.min(1,transition+settings.transitionSmoothness)
     else if(!playingRef.current&&transition>0){transition=Math.max(0,transition-settings.transitionSmoothness);if(transition===0){low=mid=high=kick=0;uniforms.lowFreq.value=uniforms.midFreq.value=uniforms.highFreq.value=uniforms.kickEnergy.value=uniforms.bounceEffect.value=0}}
     uniforms.transitionFactor.value=transition;updateAudio();renderer.render(scene,camera);frames++
-    if(stamp-lastFps>=1000){if(fps.current)fps.current.textContent='فریم: '+Math.round(frames*1000/(stamp-lastFps));frames=0;lastFps=stamp}
+    if(stamp-lastFps>=1000){if(fps.current)fps.current.textContent='FPS: '+Math.round(frames*1000/(stamp-lastFps));frames=0;lastFps=stamp}
     raf=requestAnimationFrame(animate)}
    raf=requestAnimationFrame(animate)
    return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('mousemove',mouse);window.removeEventListener('keydown',onKeys);audio?.removeEventListener('play',onPlay);gui?.destroy();guiRef.current=null;if(graph.current){graph.current.source.disconnect();graph.current.analyser.disconnect();graph.current.context.close().catch(()=>{});graph.current=null}geometry?.dispose();material?.dispose();renderer?.dispose();renderer?.domElement.remove()}
@@ -124,7 +124,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
  },[audioRef,trackKey])
  return <>
   <div className="audio-reactive-scene" ref={host} aria-hidden="true"/>
-  <button className={`open-controls-button ${controlsOpen?'is-open':''}`} type="button" aria-expanded={controlsOpen} onClick={()=>setControlsOpen(open=>!open)}>{controlsOpen?'بستن کنترل‌ها':'باز کردن کنترل‌ها'}</button>
+  <button className={`open-controls-button ${controlsOpen?'is-open':''}`} type="button" aria-expanded={controlsOpen} onClick={()=>setControlsOpen(open=>!open)}>{controlsOpen?'CLOSE CONTROLS':'OPEN CONTROLS'}</button>
   <div className="visualizer-cursor" ref={cursor} aria-hidden="true"/>
   <div className="visualizer-fps" ref={fps}>فریم: ۰</div>
   <div className="visualizer-debug" ref={debug}/>

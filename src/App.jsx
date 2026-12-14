@@ -137,7 +137,7 @@ function MusicPage() {
               <span className="track-title">{song.title}</span>
             </span>
             <span className="track-release">{song.releaseDate}</span>
-            <span className="track-type">تک‌TRACK</span>
+            <span className="track-type">SINGLE</span>
             <span className="track-open">↗</span>
           </Link>
         ))}
@@ -284,7 +284,7 @@ function SongDetailPage() {
           >
             <span className="lyrics-preview">{song.lyrics.slice(0, 150)}{song.lyrics.length > 150 ? '…' : ''}</span>
             <span className="lyrics-toggle-label">
-              {lyricsOpen ? 'بستن Track lyrics' : 'READ FULL LYRICS'}
+              {lyricsOpen ? 'CLOSE LYRICS' : 'READ FULL LYRICS'}
               <span className={lyricsOpen ? 'is-open' : ''} aria-hidden="true">⌄</span>
             </span>
           </button>

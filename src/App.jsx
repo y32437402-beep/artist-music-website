@@ -141,7 +141,7 @@ function MusicPage() {
             <span className="track-open">↗</span>
           </Link>
         ))}
-        {filtered.length === 0 && <p className="empty-state">TRACKی با این عنوان پیدا نشد.</p>}
+        {filtered.length === 0 && <p className="empty-state">No tracks match your search.</p>}
       </section>
       <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>MADE TO BE HEARD</span></footer>
     </main>
@@ -164,7 +164,7 @@ function SongDetailPage() {
     const update = () => setCurrentTime(audio.currentTime || 0)
     const loaded = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0)
     const ended = () => setPlaying(false)
-    const failed = () => { setPlaying(false); setError('این TRACK هنوز در دسترس نیست.') }
+    const failed = () => { setPlaying(false); setError('This track is not available yet.') }
     audio.addEventListener('timeupdate', update)
     audio.addEventListener('loadedmetadata', loaded)
     audio.addEventListener('durationchange', loaded)
@@ -186,7 +186,7 @@ function SongDetailPage() {
     setError('')
   }, [slug])
 
-  if (!song) return <main className="not-found"><SiteHeader /><h1>TRACK پیدا نشد.</h1><Link to="/music">بازگشت به TRACK‌ها ↗</Link></main>
+  if (!song) return <main className="not-found"><SiteHeader /><h1>TRACK NOT FOUND.</h1><Link to="/music">BACK TO MUSIC ↗</Link></main>
 
   const togglePlayback = async () => {
     const audio = audioRef.current
@@ -200,7 +200,7 @@ function SongDetailPage() {
         await audio.play()
         setPlaying(true)
       } catch {
-        setError('فایل صوتی این TRACK پیدا نشد: ' + song.audio + '.')
+        setError('Audio file not found for this track: ' + song.audio + '.')
       }
     }
   }
@@ -240,7 +240,7 @@ function SongDetailPage() {
                 step="0.1"
                 value={Math.min(currentTime, duration || 0)}
                 disabled={!duration}
-                aria-label="جابه‌جایی در TRACK"
+                aria-label="Seek through track"
                 onChange={event => {
                   const nextTime = Number(event.target.value)
                   if (audioRef.current) {
@@ -275,7 +275,7 @@ function SongDetailPage() {
           <figcaption className="cover-caption-title">{song.title}</figcaption>
         </figure>
 
-        <section className="lyrics-section" aria-label="متن TRACK">
+        <section className="lyrics-section" aria-label="Track lyrics">
           <button
             className="lyrics-disclosure-trigger"
             type="button"
@@ -284,7 +284,7 @@ function SongDetailPage() {
           >
             <span className="lyrics-preview">{song.lyrics.slice(0, 150)}{song.lyrics.length > 150 ? '…' : ''}</span>
             <span className="lyrics-toggle-label">
-              {lyricsOpen ? 'بستن متن TRACK' : 'READ FULL LYRICS'}
+              {lyricsOpen ? 'بستن Track lyrics' : 'READ FULL LYRICS'}
               <span className={lyricsOpen ? 'is-open' : ''} aria-hidden="true">⌄</span>
             </span>
           </button>
@@ -300,7 +300,7 @@ function SongDetailPage() {
 }
 
 function PlaceholderPage({ title }) {
-  return <main className="not-found"><SiteHeader /><p className="eyebrow">ARTIST WEBSITE</p><h1>{title}</h1><Link to="/music">رفتن به TRACK‌ها ↗</Link></main>
+  return <main className="not-found"><SiteHeader /><p className="eyebrow">ARTIST WEBSITE</p><h1>{title}</h1><Link to="/music">EXPLORE MUSIC ↗</Link></main>
 }
 
 export default function App() {

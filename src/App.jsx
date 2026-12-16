@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import AudioReactiveScene from './components/AudioReactiveScene.jsx'
 
 const songs = [
@@ -55,6 +55,7 @@ function ScrollToTop() {
 }
 
 function MusicPage() {
+  const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const [notFound, setNotFound] = useState(false)
@@ -105,15 +106,16 @@ function MusicPage() {
           }}
         >
           {songs.map((song, index) => {
-            const offset = index - activeIndex
+            const rawOffset = index - activeIndex
+            const offset = rawOffset > songs.length / 2 ? rawOffset - songs.length : rawOffset < -songs.length / 2 ? rawOffset + songs.length : rawOffset
             const distance = Math.abs(offset)
             return (
               <button
                 type="button"
-                className={`coverflow-card ${offset === 0 ? 'is-active' : ''}`}
+                className={`coverflow-card ${offset === 0 ? 'is-active' : ''} ${distance > 2 ? 'is-far' : ''}`}
                 key={song.slug}
                 style={{ '--card-offset': offset, '--card-distance': distance }}
-                onClick={() => offset === 0 ? window.location.assign(`/music/${song.slug}`) : setActiveIndex(index)}
+                onClick={() => offset === 0 ? navigate(`/music/${song.slug}`) : setActiveIndex(index)}
                 aria-label={offset === 0 ? `Open ${song.title}` : `Select ${song.title}`}
                 aria-current={offset === 0 ? 'true' : undefined}
               >

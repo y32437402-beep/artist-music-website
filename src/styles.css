@@ -1271,3 +1271,55 @@ body { font-family: var(--font-body); background: var(--ground-deep); }
 @media (prefers-reduced-motion: reduce) {
   .coverflow-stage { cursor: auto; }
 }
+
+
+/* Swiper coverflow: the slide owns depth/rotation; card remains a normal slide child. */
+.coverflow-stage.swiper {
+  display:block;
+  height:clamp(360px,48vw,560px);
+  overflow:visible;
+  perspective:1500px;
+}
+.coverflow-stage .swiper-wrapper { align-items:center; }
+.coverflow-stage .swiper-slide {
+  width:clamp(210px,28vw,340px);
+  height:auto;
+  display:flex;
+  align-items:flex-start;
+}
+.coverflow-stage .swiper-slide .coverflow-card {
+  position:relative;
+  top:auto;
+  left:auto;
+  width:100%;
+  transform:none;
+  opacity:1;
+  filter:none;
+  transition:filter .45s ease;
+}
+.coverflow-stage .swiper-slide:not(.swiper-slide-active) .coverflow-card {
+  filter:brightness(.68) saturate(.72);
+}
+.coverflow-stage .swiper-slide-active .coverflow-card {
+  filter:brightness(1) saturate(1);
+}
+.coverflow-stage .swiper-slide .coverflow-art { width:100%; }
+.coverflow-stage .swiper-slide .coverflow-card-caption { min-height:34px; }
+.coverflow-section { overflow:hidden; }
+.coverflow-stage.swiper { overflow:visible; }
+.coverflow-search { margin-top:18px; }
+.dg, .dg .c, .dg .property-name, .dg .close-button,
+.dg .cr { direction:ltr !important; text-align:left !important; }
+.dg.ac { direction:ltr !important; }
+@media (max-width:760px) {
+  .coverflow-stage.swiper { height:clamp(310px,100vw,430px); }
+  .coverflow-stage .swiper-slide { width:clamp(188px,58vw,260px); }
+  .coverflow-stage .swiper-slide .coverflow-card { transform:none; }
+}
+@media (max-width:390px) {
+  .coverflow-stage.swiper { height:300px; }
+  .coverflow-stage .swiper-slide { width:178px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .coverflow-stage .swiper-slide .coverflow-card { transition:none !important; }
+}

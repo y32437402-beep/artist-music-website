@@ -1262,3 +1262,12 @@ body { font-family: var(--font-body); background: var(--ground-deep); }
 @media (prefers-reduced-motion:reduce) {
   .coverflow-card,.coverflow-arrow,.coverflow-pagination button,.back-to-music-button { transition:none !important; }
 }
+
+/* Pointer-driven coverflow interaction: mouse, pen and touch share one gesture path. */
+.coverflow-stage { cursor: grab; user-select: none; -webkit-user-select: none; }
+.coverflow-stage:active { cursor: grabbing; }
+.coverflow-card { -webkit-user-drag: none; }
+.coverflow-card img { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .coverflow-stage { cursor: auto; }
+}

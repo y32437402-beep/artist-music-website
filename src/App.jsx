@@ -3,39 +3,9 @@ import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import AudioReactiveScene from './components/AudioReactiveScene.jsx'
 
 const songs = [
-  {
-    slug: 'track-01',
-    title: 'TRACK 01',
-    releaseDate: 'Release date',
-    duration: '--:--',
-    description: 'Details for this track will be added soon.',
-    lyrics: 'Lyrics will be added soon.',
-    cover: '',
-    audio: 'https://assets.codepen.io/7558/kosikk-slow-motion.ogg',
-    links: [],
-  },
-  {
-    slug: 'track-02',
-    title: 'TRACK 02',
-    releaseDate: 'Release date',
-    duration: '--:--',
-    description: 'Details for this track will be added soon.',
-    lyrics: 'Lyrics will be added soon.',
-    cover: '',
-    audio: 'https://assets.codepen.io/7558/kosikk-slow-motion.ogg',
-    links: [],
-  },
-  {
-    slug: 'track-03',
-    title: 'TRACK 03',
-    releaseDate: 'Release date',
-    duration: '--:--',
-    description: 'Details for this track will be added soon.',
-    lyrics: 'Lyrics will be added soon.',
-    cover: '',
-    audio: 'https://assets.codepen.io/7558/kosikk-slow-motion.ogg',
-    links: [],
-  },
+  { slug: 'track-01', title: 'TRACK 01', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: '', audio: '', links: [] },
+  { slug: 'track-02', title: 'TRACK 02', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: '', audio: '', links: [] },
+  { slug: 'track-03', title: 'TRACK 03', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: '', audio: '', links: [] },
 ]
 
 function SiteHeader({ song = false }) {
@@ -55,48 +25,24 @@ function SiteHeader({ song = false }) {
   )
 }
 
-
 function HomePage() {
   return (
     <main className="home-page">
       <section className="home-hero">
         <div className="home-media" aria-hidden="true">
           <div className="home-ambient" />
-          <img
-            className="home-portrait"
-            src="/artist-portrait.jpg"
-            alt=""
-            fetchPriority="high"
-          />
+          <img className="home-portrait" src="/artist-portrait.jpg" alt="" fetchPriority="high" />
           <div className="home-scrim" />
         </div>
-
         <SiteHeader />
-
         <div className="home-content">
           <p className="home-eyebrow"><span /> OFFICIAL WEBSITE · MUSIC & STORIES</p>
-          <h1 className="home-title">
-            MUSIC<br />
-            THAT MOVES<br />
-            <em>THE SOUL.</em>
-          </h1>
-          <p className="home-description">
-            Enter the world of sound, emotion, and stories.
-            Discover the latest releases and explore the music.
-          </p>
-          <p className="home-persian-line">
-            A space for sound, stories, and moments that stay with you.
-          </p>
-          <Link className="home-music-cta" to="/music">
-            <span>EXPLORE THE MUSIC</span>
-            <span className="home-cta-arrow" aria-hidden="true">↗</span>
-          </Link>
+          <h1 className="home-title">MUSIC<br />THAT MOVES<br /><em>THE SOUL.</em></h1>
+          <p className="home-description">Enter the world of sound, emotion, and stories. Discover the latest releases and explore the music.</p>
+          <p className="home-persian-line">A space for sound, stories, and moments that stay with you.</p>
+          <Link className="home-music-cta" to="/music"><span>EXPLORE THE MUSIC</span><span className="home-cta-arrow" aria-hidden="true">↗</span></Link>
         </div>
-
-        <div className="home-bottom-meta">
-          <span>ARTIST — OFFICIAL MUSIC SPACE</span>
-          <span>SCROLL TO EXPLORE <i aria-hidden="true">↓</i></span>
-        </div>
+        <div className="home-bottom-meta"><span>ARTIST — OFFICIAL MUSIC SPACE</span><span>SCROLL TO EXPLORE <i aria-hidden="true">↓</i></span></div>
       </section>
     </main>
   )
@@ -104,44 +50,100 @@ function HomePage() {
 
 function ScrollToTop() {
   const location = useLocation()
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-  }, [location.pathname, location.search, location.hash])
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }) }, [location.pathname, location.search, location.hash])
   return null
 }
 
 function MusicPage() {
   const [query, setQuery] = useState('')
-  const filtered = songs.filter(song => song.title.toLowerCase().includes(query.toLowerCase()))
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [notFound, setNotFound] = useState(false)
+  const touchStart = useRef(null)
+  const activeSong = songs[activeIndex] || songs[0]
+
+  const move = direction => setActiveIndex(index => (index + direction + songs.length) % songs.length)
+  const handleSearch = value => {
+    setQuery(value)
+    setNotFound(false)
+    if (!value.trim()) return
+    const matchIndex = songs.findIndex(song => song.title.toLowerCase().includes(value.trim().toLowerCase()) || song.slug.toLowerCase().includes(value.trim().toLowerCase()))
+    if (matchIndex >= 0) setActiveIndex(matchIndex)
+    else setNotFound(true)
+  }
+
+  useEffect(() => {
+    const onKey = event => {
+      if (event.target instanceof HTMLInputElement) return
+      if (event.key === 'ArrowLeft') move(1)
+      if (event.key === 'ArrowRight') move(-1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   return (
     <main className="music-page page-shell">
       <SiteHeader />
       <section className="music-intro" dir="ltr">
-        <p className="eyebrow">MUSIC COLLECTION / 001—003</p>
-        <h1 dir="ltr">MUSIC<span className="heading-dot">.</span></h1>
+        <p className="eyebrow">MUSIC COLLECTION / {String(songs.length).padStart(3, '0')}</p>
+        <h1>MUSIC<span className="heading-dot">.</span></h1>
         <div className="intro-bottom">
           <p>A collection of independent releases.<br />Listen closely.</p>
-          <label className="search-box">
-            <span>SEARCH TRACKS</span>
-            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by title..." />
-            <span className="search-mark">↗</span>
-          </label>
+          <div className="music-count"><span>{String(activeIndex + 1).padStart(2, '0')}</span> / {String(songs.length).padStart(2, '0')}</div>
         </div>
       </section>
-      <section className="track-list" aria-label="Track list">
-        <div className="list-heading"><span>TRACK</span><span>RELEASE</span><span>TYPE</span><span>OPEN</span></div>
-        {filtered.map((song, index) => (
-          <Link className="track-row" to={`/music/${song.slug}`} key={song.slug}>
-            <span className="track-number">{String(index + 1).padStart(2, '0')}</span>
-            <span className="track-title-wrap">
-              <span className="track-title">{song.title}</span>
-            </span>
-            <span className="track-release">{song.releaseDate}</span>
-            <span className="track-type">SINGLE</span>
-            <span className="track-open">↗</span>
-          </Link>
-        ))}
-        {filtered.length === 0 && <p className="empty-state">No tracks match your search.</p>}
+
+      <section className="coverflow-section" aria-label="Music collection">
+        <div
+          className="coverflow-stage"
+          onTouchStart={event => { touchStart.current = event.touches[0].clientX }}
+          onTouchEnd={event => {
+            if (touchStart.current === null) return
+            const delta = event.changedTouches[0].clientX - touchStart.current
+            if (Math.abs(delta) > 38) move(delta < 0 ? 1 : -1)
+            touchStart.current = null
+          }}
+        >
+          {songs.map((song, index) => {
+            const offset = index - activeIndex
+            const distance = Math.abs(offset)
+            return (
+              <button
+                type="button"
+                className={`coverflow-card ${offset === 0 ? 'is-active' : ''}`}
+                key={song.slug}
+                style={{ '--card-offset': offset, '--card-distance': distance }}
+                onClick={() => offset === 0 ? window.location.assign(`/music/${song.slug}`) : setActiveIndex(index)}
+                aria-label={offset === 0 ? `Open ${song.title}` : `Select ${song.title}`}
+                aria-current={offset === 0 ? 'true' : undefined}
+              >
+                <span className="coverflow-art">
+                  {song.cover ? <img src={song.cover} alt="" /> : <span className="coverflow-artwork-mark">A<span>.</span></span>}
+                  <span className="coverflow-artwork-grain" />
+                  <span className="coverflow-artwork-index">{String(index + 1).padStart(2, '0')} / SINGLE</span>
+                </span>
+                <span className="coverflow-card-caption"><span>{song.title}</span><small>{song.releaseDate}</small></span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="coverflow-controls">
+          <button type="button" className="coverflow-arrow" onClick={() => move(-1)} aria-label="Previous track">←</button>
+          <div className="coverflow-pagination" aria-label="Choose track">
+            {songs.map((song, index) => <button key={song.slug} type="button" className={index === activeIndex ? 'active' : ''} onClick={() => setActiveIndex(index)} aria-label={`Go to ${song.title}`} />)}
+          </div>
+          <button type="button" className="coverflow-arrow" onClick={() => move(1)} aria-label="Next track">→</button>
+        </div>
+        <div className="coverflow-active-meta">
+          <span className="coverflow-meta-label">NOW SELECTED</span>
+          <Link to={`/music/${activeSong.slug}`} className="coverflow-open-link">DISCOVER TRACK <span>↗</span></Link>
+        </div>
+        <label className="coverflow-search">
+          <span>SEARCH TRACKS</span>
+          <input value={query} onChange={event => handleSearch(event.target.value)} placeholder="Search by title..." aria-label="Search tracks" />
+          <span className="coverflow-search-icon">⌕</span>
+        </label>
+        {notFound && <p className="coverflow-not-found" role="status">Track not found</p>}
       </section>
       <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>MADE TO BE HEARD</span></footer>
     </main>
@@ -155,7 +157,6 @@ function SongDetailPage() {
   const [playing, setPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
-  const [error, setError] = useState('')
   const [lyricsOpen, setLyricsOpen] = useState(false)
 
   useEffect(() => {
@@ -164,44 +165,29 @@ function SongDetailPage() {
     const update = () => setCurrentTime(audio.currentTime || 0)
     const loaded = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0)
     const ended = () => setPlaying(false)
-    const failed = () => { setPlaying(false); setError('This track is not available yet.') }
     audio.addEventListener('timeupdate', update)
     audio.addEventListener('loadedmetadata', loaded)
     audio.addEventListener('durationchange', loaded)
     audio.addEventListener('ended', ended)
-    audio.addEventListener('error', failed)
     return () => {
       audio.removeEventListener('timeupdate', update)
       audio.removeEventListener('loadedmetadata', loaded)
       audio.removeEventListener('durationchange', loaded)
       audio.removeEventListener('ended', ended)
-      audio.removeEventListener('error', failed)
     }
   }, [song])
 
-  useEffect(() => {
-    setPlaying(false)
-    setCurrentTime(0)
-    setDuration(0)
-    setError('')
-  }, [slug])
+  useEffect(() => { setPlaying(false); setCurrentTime(0); setDuration(0) }, [slug])
 
   if (!song) return <main className="not-found"><SiteHeader /><h1>TRACK NOT FOUND.</h1><Link to="/music">BACK TO MUSIC ↗</Link></main>
 
   const togglePlayback = async () => {
     const audio = audioRef.current
-    if (!audio) return
-    setError('')
-    if (!audio.paused) {
-      audio.pause()
-      setPlaying(false)
-    } else {
-      try {
-        await audio.play()
-        setPlaying(true)
-      } catch {
-        setError('Audio file not found for this track: ' + song.audio + '.')
-      }
+    if (!audio || !song.audio) return
+    if (!audio.paused) { audio.pause(); setPlaying(false) }
+    else {
+      try { await audio.play(); setPlaying(true) }
+      catch { setPlaying(false) }
     }
   }
 
@@ -222,78 +208,36 @@ function SongDetailPage() {
         </div>
         <div className="hero-player-wrap">
           <div className="hero-player">
-            <button
-              className="player-play-toggle"
-              onClick={togglePlayback}
-              aria-label={playing ? 'PAUSE TRACK' : 'PLAY TRACK'}
-              title={playing ? 'PAUSE' : 'PLAY'}
-            >
+            <button className="player-play-toggle" onClick={togglePlayback} disabled={!song.audio} aria-label={playing ? 'PAUSE TRACK' : 'PLAY TRACK'} title={playing ? 'PAUSE' : 'PLAY'}>
               <span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>
             </button>
             <div className="player-track">
               <div className="player-times"><span>{format(currentTime)}</span><span>{duration ? format(duration) : song.duration}</span></div>
-              <input
-                className="player-seek"
-                type="range"
-                min="0"
-                max={duration || 0}
-                step="0.1"
-                value={Math.min(currentTime, duration || 0)}
-                disabled={!duration}
-                aria-label="Seek through track"
-                onChange={event => {
-                  const nextTime = Number(event.target.value)
-                  if (audioRef.current) {
-                    audioRef.current.currentTime = nextTime
-                    setCurrentTime(nextTime)
-                  }
-                }}
-              />
+              <input className="player-seek" type="range" min="0" max={duration || 0} step="0.1" value={Math.min(currentTime, duration || 0)} disabled={!duration} aria-label="Seek through track"
+                onChange={event => { const nextTime = Number(event.target.value); if (audioRef.current) { audioRef.current.currentTime = nextTime; setCurrentTime(nextTime) } }} />
             </div>
-            <a className="download-button" href={song.audio} download={`${song.slug}.ogg`} aria-label="DOWNLOAD TRACK">↓ <span>DOWNLOAD</span></a>
+            {song.audio && <a className="download-button" href={song.audio} download={`${song.slug}.audio`} aria-label="DOWNLOAD TRACK">↓ <span>DOWNLOAD</span></a>}
           </div>
-          {error && <p className="audio-error" role="status">{error}</p>}
         </div>
+        <Link className="back-to-music-button" to="/music">← BACK TO MUSIC</Link>
         <div className="hero-bottom-note"><span className="scroll-line" /></div>
       </section>
-
-      <audio ref={audioRef} src={song.audio} crossOrigin="anonymous" preload="metadata" />
-
+      <audio ref={audioRef} src={song.audio || undefined} crossOrigin="anonymous" preload="metadata" />
       <div className="song-lower-content" dir="ltr">
         <figure className="song-cover-card">
-          
           <div className="song-cover-frame">
-            {song.cover ? (
-              <img src={song.cover} alt={`${song.title} cover artwork`} />
-            ) : (
-              <div className="cover-placeholder">
-                <span className="cover-monogram">A.</span>
-                <span className="cover-title">{song.title}</span>
-              </div>
-            )}
+            {song.cover ? <img src={song.cover} alt={`${song.title} cover artwork`} /> : <div className="cover-placeholder"><span className="cover-monogram">A.</span><span className="cover-title">{song.title}</span></div>}
           </div>
           <figcaption className="cover-caption-title">{song.title}</figcaption>
         </figure>
-
         <section className="lyrics-section" aria-label="Track lyrics">
-          <button
-            className="lyrics-disclosure-trigger"
-            type="button"
-            aria-expanded={lyricsOpen}
-            onClick={() => setLyricsOpen(open => !open)}
-          >
+          <button className="lyrics-disclosure-trigger" type="button" aria-expanded={lyricsOpen} onClick={() => setLyricsOpen(open => !open)}>
             <span className="lyrics-preview">{song.lyrics.slice(0, 150)}{song.lyrics.length > 150 ? '…' : ''}</span>
-            <span className="lyrics-toggle-label">
-              {lyricsOpen ? 'CLOSE LYRICS' : 'READ FULL LYRICS'}
-              <span className={lyricsOpen ? 'is-open' : ''} aria-hidden="true">⌄</span>
-            </span>
+            <span className="lyrics-toggle-label">{lyricsOpen ? 'CLOSE LYRICS' : 'READ FULL LYRICS'}<span className={lyricsOpen ? 'is-open' : ''} aria-hidden="true">⌄</span></span>
           </button>
-          <div className={`lyrics-expand ${lyricsOpen ? 'is-open' : ''}`} aria-hidden={!lyricsOpen}>
-            <div className="lyrics-full"><p>{song.lyrics}</p></div>
-          </div>
+          <div className={`lyrics-expand ${lyricsOpen ? 'is-open' : ''}`} aria-hidden={!lyricsOpen}><div className="lyrics-full"><p>{song.lyrics}</p></div></div>
         </section>
       </div>
-
       <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>{playing ? 'SOUND IN MOTION' : 'MADE TO BE HEARD'}</span></footer>
     </main>
   )
@@ -304,17 +248,12 @@ function PlaceholderPage({ title }) {
 }
 
 export default function App() {
-  return (
-    <>
-    <ScrollToTop />
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/music" element={<MusicPage />} />
-      <Route path="/music/:slug" element={<SongDetailPage />} />
-      <Route path="/about" element={<PlaceholderPage title="ABOUT THE ARTIST" />} />
-      <Route path="/contact" element={<PlaceholderPage title="CONTACT" />} />
-      <Route path="*" element={<HomePage />} />
-    </Routes>
-    </>
-  )
+  return <><ScrollToTop /><Routes>
+    <Route path="/" element={<HomePage />} />
+    <Route path="/music" element={<MusicPage />} />
+    <Route path="/music/:slug" element={<SongDetailPage />} />
+    <Route path="/about" element={<PlaceholderPage title="ABOUT THE ARTIST" />} />
+    <Route path="/contact" element={<PlaceholderPage title="CONTACT" />} />
+    <Route path="*" element={<HomePage />} />
+  </Routes></>
 }

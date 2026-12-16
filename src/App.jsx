@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import AudioReactiveScene from './components/AudioReactiveScene.jsx'
+import { Swiper, SwiperSlide } from 'swiper/react'
+import { EffectCoverflow } from 'swiper/modules'
+import 'swiper/css'
 
 const songs = [
   { slug: 'track-01', title: 'TRACK 01', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: '', audio: '', links: [] },
@@ -59,29 +62,24 @@ function MusicPage() {
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const [notFound, setNotFound] = useState(false)
-  const touchStart = useRef(null)
-  const dragged = useRef(false)
+  const swiperRef = useRef(null)
   const activeSong = songs[activeIndex] || songs[0]
 
-  const move = direction => setActiveIndex(index => (index + direction + songs.length) % songs.length)
   const handleSearch = value => {
     setQuery(value)
-    setNotFound(false)
-    if (!value.trim()) return
-    const matchIndex = songs.findIndex(song => song.title.toLowerCase().includes(value.trim().toLowerCase()) || song.slug.toLowerCase().includes(value.trim().toLowerCase()))
-    if (matchIndex >= 0) setActiveIndex(matchIndex)
-    else setNotFound(true)
-  }
-
-  useEffect(() => {
-    const onKey = event => {
-      if (event.target instanceof HTMLInputElement) return
-      if (event.key === 'ArrowLeft') move(1)
-      if (event.key === 'ArrowRight') move(-1)
+    if (!value.trim()) { setNotFound(false); return }
+    const matchIndex = songs.findIndex(song =>
+      song.title.toLowerCase().includes(value.trim().toLowerCase()) ||
+      song.slug.toLowerCase().includes(value.trim().toLowerCase())
+    )
+    if (matchIndex >= 0) {
+      setNotFound(false)
+      swiperRef.current?.slideToLoop(matchIndex)
+      setActiveIndex(matchIndex)
+    } else {
+      setNotFound(true)
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }
 
   return (
     <main className="music-page page-shell">
@@ -96,42 +94,30 @@ function MusicPage() {
       </section>
 
       <section className="coverflow-section" aria-label="Music collection">
-        <div
+        <Swiper
           className="coverflow-stage"
-          onPointerDown={event => {
-            if (event.pointerType === 'mouse' && event.button !== 0) return
-            dragged.current = false
-            touchStart.current = event.clientX
-            event.currentTarget.setPointerCapture?.(event.pointerId)
-          }}
-          onPointerUp={event => {
-            if (touchStart.current === null) return
-            const delta = event.clientX - touchStart.current
-            if (Math.abs(delta) > 42) {
-              dragged.current = true
-              move(delta < 0 ? 1 : -1)
-            }
-            touchStart.current = null
-          }}
-          onPointerCancel={() => { touchStart.current = null }}
+          modules={[EffectCoverflow]}
+          effect="coverflow"
+          centeredSlides
+          grabCursor
+          loop={songs.length > 2}
+          speed={600}
+          slidesPerView="auto"
+          coverflowEffect={{ rotate: 10, stretch: 120, depth: 200, modifier: 1, slideShadows: false }}
+          onSwiper={swiper => { swiperRef.current = swiper }}
+          onSlideChange={swiper => setActiveIndex(swiper.realIndex)}
         >
-          {songs.map((song, index) => {
-            const rawOffset = index - activeIndex
-            const offset = rawOffset > songs.length / 2 ? rawOffset - songs.length : rawOffset < -songs.length / 2 ? rawOffset + songs.length : rawOffset
-            const distance = Math.abs(offset)
-            return (
+          {songs.map((song, index) => (
+            <SwiperSlide className="coverflow-slide" key={song.slug}>
               <button
                 type="button"
-                className={`coverflow-card ${offset === 0 ? 'is-active' : ''} ${distance > 2 ? 'is-far' : ''}`}
-                key={song.slug}
-                style={{ '--card-offset': offset, '--card-distance': distance }}
+                className="coverflow-card"
                 onClick={() => {
-                  if (dragged.current) { dragged.current = false; return }
-                  if (offset === 0) navigate(`/music/${song.slug}`)
-                  else setActiveIndex(index)
+                  if (index === activeIndex) navigate(`/music/${song.slug}`)
+                  else swiperRef.current?.slideToLoop(index)
                 }}
-                aria-label={offset === 0 ? `Open ${song.title}` : `Select ${song.title}`}
-                aria-current={offset === 0 ? 'true' : undefined}
+                aria-label={index === activeIndex ? `Open ${song.title}` : `Select ${song.title}`}
+                aria-current={index === activeIndex ? 'true' : undefined}
               >
                 <span className="coverflow-art">
                   {song.cover ? <img src={song.cover} alt="" /> : <span className="coverflow-artwork-mark">A<span>.</span></span>}
@@ -140,15 +126,15 @@ function MusicPage() {
                 </span>
                 <span className="coverflow-card-caption"><span>{song.title}</span><small>{song.releaseDate}</small></span>
               </button>
-            )
-          })}
-        </div>
+            </SwiperSlide>
+          ))}
+        </Swiper>
         <div className="coverflow-controls">
-          <button type="button" className="coverflow-arrow" onClick={() => move(-1)} aria-label="Previous track">←</button>
+          <button type="button" className="coverflow-arrow" onClick={() => swiperRef.current?.slidePrev()} aria-label="Previous track">←</button>
           <div className="coverflow-pagination" aria-label="Choose track">
-            {songs.map((song, index) => <button key={song.slug} type="button" className={index === activeIndex ? 'active' : ''} onClick={() => setActiveIndex(index)} aria-label={`Go to ${song.title}`} />)}
+            {songs.map((song, index) => <button key={song.slug} type="button" className={index === activeIndex ? 'active' : ''} onClick={() => swiperRef.current?.slideToLoop(index)} aria-label={`Go to ${song.title}`} />)}
           </div>
-          <button type="button" className="coverflow-arrow" onClick={() => move(1)} aria-label="Next track">→</button>
+          <button type="button" className="coverflow-arrow" onClick={() => swiperRef.current?.slideNext()} aria-label="Next track">→</button>
         </div>
         <div className="coverflow-active-meta">
           <span className="coverflow-meta-label">NOW SELECTED</span>

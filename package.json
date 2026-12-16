@@ -15,7 +15,8 @@
     "react-dom": "^19.1.1",
     "react-router-dom": "^7.9.1",
     "three": "0.175.0",
-    "dat.gui": "0.7.9"
+    "dat.gui": "0.7.9",
+    "swiper": "^11.2.10"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.0.4",

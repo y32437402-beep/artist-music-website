@@ -60,6 +60,7 @@ function MusicPage() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [notFound, setNotFound] = useState(false)
   const touchStart = useRef(null)
+  const dragged = useRef(false)
   const activeSong = songs[activeIndex] || songs[0]
 
   const move = direction => setActiveIndex(index => (index + direction + songs.length) % songs.length)
@@ -97,13 +98,22 @@ function MusicPage() {
       <section className="coverflow-section" aria-label="Music collection">
         <div
           className="coverflow-stage"
-          onTouchStart={event => { touchStart.current = event.touches[0].clientX }}
-          onTouchEnd={event => {
+          onPointerDown={event => {
+            if (event.pointerType === 'mouse' && event.button !== 0) return
+            dragged.current = false
+            touchStart.current = event.clientX
+            event.currentTarget.setPointerCapture?.(event.pointerId)
+          }}
+          onPointerUp={event => {
             if (touchStart.current === null) return
-            const delta = event.changedTouches[0].clientX - touchStart.current
-            if (Math.abs(delta) > 38) move(delta < 0 ? 1 : -1)
+            const delta = event.clientX - touchStart.current
+            if (Math.abs(delta) > 42) {
+              dragged.current = true
+              move(delta < 0 ? 1 : -1)
+            }
             touchStart.current = null
           }}
+          onPointerCancel={() => { touchStart.current = null }}
         >
           {songs.map((song, index) => {
             const rawOffset = index - activeIndex
@@ -115,7 +125,11 @@ function MusicPage() {
                 className={`coverflow-card ${offset === 0 ? 'is-active' : ''} ${distance > 2 ? 'is-far' : ''}`}
                 key={song.slug}
                 style={{ '--card-offset': offset, '--card-distance': distance }}
-                onClick={() => offset === 0 ? navigate(`/music/${song.slug}`) : setActiveIndex(index)}
+                onClick={() => {
+                  if (dragged.current) { dragged.current = false; return }
+                  if (offset === 0) navigate(`/music/${song.slug}`)
+                  else setActiveIndex(index)
+                }}
                 aria-label={offset === 0 ? `Open ${song.title}` : `Select ${song.title}`}
                 aria-current={offset === 0 ? 'true' : undefined}
               >

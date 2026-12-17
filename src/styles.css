@@ -1477,3 +1477,6 @@ body { font-family: var(--font-body); background: var(--ground-deep); }
  .open-controls-button { top:76px !important; }
  .dg.ac { top:120px !important; }
 }
+
+
+@media(max-width:700px){.music-reference-layout .music-swiper{height:clamp(330px,104vw,420px);padding:30px 0 86px}.music-reference-layout .music-swiper-slide{width:clamp(190px,62vw,245px);aspect-ratio:.82}.music-reference-layout .music-cover-button,.music-reference-layout .music-cover-art{height:100%}.music-reference-layout .music-cover-art img{object-fit:cover}}@media(max-width:380px){.music-reference-layout .music-swiper{height:350px}.music-reference-layout .music-swiper-slide{width:190px}}

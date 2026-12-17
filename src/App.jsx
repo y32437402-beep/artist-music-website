@@ -6,9 +6,13 @@ import { EffectCoverflow } from 'swiper/modules'
 import 'swiper/css'
 
 const songs = [
-  { slug: 'track-01', title: 'TRACK 01', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: '', audio: '', links: [] },
-  { slug: 'track-02', title: 'TRACK 02', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: '', audio: '', links: [] },
-  { slug: 'track-03', title: 'TRACK 03', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: '', audio: '', links: [] },
+  { slug: 'track-01', title: 'TRACK 01', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/d3ca28bf-e1b7-467e-a00b-c7785be8e397', audio: '', links: [] },
+  { slug: 'track-02', title: 'TRACK 02', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/1afe4c6a-0287-43f0-9076-92f8be49d9dc', audio: '', links: [] },
+  { slug: 'track-03', title: 'TRACK 03', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/abaa23bd-8c93-4219-a3ef-0d0cb6f12566', audio: '', links: [] },
+  { slug: 'track-04', title: 'TRACK 04', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/bd9bcc80-a9ab-4d54-a460-ffdb77f22a72', audio: '', links: [] },
+  { slug: 'track-05', title: 'TRACK 05', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/18bc2436-740b-44c4-9dd8-fd7be51a07ad', audio: '', links: [] },
+  { slug: 'track-06', title: 'TRACK 06', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/4c5c1727-8b32-48c1-91de-b0496ccf10f6', audio: '', links: [] },
+  { slug: 'track-07', title: 'TRACK 07', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/23e440e5-a0fa-4a85-8175-bcc485a20ee6', audio: '', links: [] },
 ]
 
 function SiteHeader({ song = false }) {
@@ -105,7 +109,7 @@ function MusicPage() {
     </section>
     <section className="music-reference-layout" aria-label="Music player">
       <div className="album-cover">
-        <Swiper className="music-swiper" modules={[EffectCoverflow]} effect="coverflow" centeredSlides initialSlide={Math.floor(songs.length/2)} slidesPerView="auto" grabCursor spaceBetween={40} speed={650} loop={songs.length>2}
+        <Swiper className="music-swiper" modules={[EffectCoverflow]} effect="coverflow" centeredSlides initialSlide={3} slidesPerView="auto" grabCursor spaceBetween={40} speed={650} loop={songs.length>2}
           coverflowEffect={{rotate:25,stretch:0,depth:50,modifier:1,slideShadows:false}}
           onSwiper={swiper=>{swiperRef.current=swiper;swiper.slideToLoop(activeIndex,0)}}
           onSlideChange={swiper=>{const index=swiper.realIndex;if(index!==activeIndex){const keep=playingRef.current;if(audioRef.current){audioRef.current.pause();audioRef.current.currentTime=0}setCurrentTime(0);setDuration(0);setActiveIndex(index);setPlaying(false);if(keep&&songs[index]?.audio){const audio=audioRef.current;window.setTimeout(()=>audio?.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false)),100)}}}}>

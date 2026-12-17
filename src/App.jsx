@@ -69,7 +69,7 @@ function MusicPage() {
   const [playing,setPlaying]=useState(false)
   const [currentTime,setCurrentTime]=useState(0)
   const [duration,setDuration]=useState(0)
-  const swiperRef=useRef(null),audioRef=useRef(null),playingRef=useRef(false)
+  const swiperRef=useRef(null),audioRef=useRef(null),playingRef=useRef(false),musicSectionRef=useRef(null),searchTimerRef=useRef(null)
   const activeSong=songs[activeIndex]||songs[0]
   useEffect(()=>{playingRef.current=playing},[playing])
   useEffect(()=>{
@@ -91,9 +91,15 @@ function MusicPage() {
   }
   const search=value=>{
     setQuery(value)
+    if(searchTimerRef.current)window.clearTimeout(searchTimerRef.current)
     if(!value.trim()){setNotFound(false);return}
-    const found=songs.findIndex(s=>s.title.toLowerCase().includes(value.trim().toLowerCase())||s.slug.toLowerCase().includes(value.trim().toLowerCase()))
-    if(found>=0){setNotFound(false);changeTrack(found)}else setNotFound(true)
+    const term=value.trim().toLowerCase()
+    const found=songs.findIndex(s=>s.title.toLowerCase().includes(term)||s.slug.toLowerCase().includes(term))
+    if(found<0){setNotFound(true);return}
+    setNotFound(false)
+    const section=musicSectionRef.current
+    if(section){const top=section.getBoundingClientRect().top+window.scrollY-72;window.scrollTo({top:Math.max(0,top),behavior:'smooth'})}
+    searchTimerRef.current=window.setTimeout(()=>{swiperRef.current?.slideToLoop(found,650);changeTrack(found)},520)
   }
   const toggle=async()=>{
     const audio=audioRef.current;if(!audio||!activeSong.audio)return
@@ -105,9 +111,9 @@ function MusicPage() {
     <section className="music-intro" dir="ltr">
       <p className="eyebrow">MUSIC COLLECTION / {String(songs.length).padStart(3,'0')}</p>
       <h1>MUSIC<span className="heading-dot">.</span></h1>
-      <div className="intro-bottom"><p>A collection of independent releases.<br/>Listen closely.</p><div className="music-count"><span>{String(activeIndex+1).padStart(2,'0')}</span> / {String(songs.length).padStart(2,'0')}</div></div>
+      <div className="intro-bottom"><p>A collection of independent releases.<br/>Listen closely.</p></div>
     </section>
-    <section className="music-reference-layout" aria-label="Music player">
+    <section ref={musicSectionRef} className="music-reference-layout" aria-label="Music player">
       <div className="album-cover">
         <Swiper className="music-swiper" modules={[EffectCoverflow]} effect="coverflow" centeredSlides initialSlide={3} slidesPerView="auto" grabCursor spaceBetween={40} speed={650} loop={songs.length>2}
           coverflowEffect={{rotate:25,stretch:0,depth:50,modifier:1,slideShadows:false}}
@@ -136,7 +142,7 @@ function MusicPage() {
         </div>
       </div>
       <label className="coverflow-search"><span>SEARCH TRACKS</span><input value={query} onChange={e=>search(e.target.value)} placeholder="Search by title..." aria-label="Search tracks"/><span className="coverflow-search-icon">⌕</span></label>
-      {notFound&&<p className="coverflow-not-found" role="status">Track not found</p>}
+      {notFound&&<p className="coverflow-not-found" role="status">پیدا نشد</p>}
     </section>
     <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>MADE TO BE HEARD</span></footer>
   </main>

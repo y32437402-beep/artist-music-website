@@ -145,8 +145,9 @@ function SongDetailPage() {
         <AudioReactiveScene audioRef={audioRef} playing={playing} onTogglePlayback={togglePlayback} trackKey={song.slug} />
         <div className="hero-shade" />
         <div className="hero-title-block">
-          <p className="hero-kicker">THE ART OF LISTENING</p>
-          <h1 dir="ltr">{song.title}<span className="heading-dot">.</span></h1>
+          <p className="hero-kicker">FIND BEAUTY IN THE SPACE BETWEEN SOUND</p>
+          <h1 dir="ltr">THE ART OF<br/>LISTENING<span className="heading-dot">.</span></h1>
+          <p className="hero-artist">A sound experience · {song.title}</p>
         </div>
         <div className="hero-player-wrap">
           <div className="hero-player">
@@ -162,7 +163,7 @@ function SongDetailPage() {
           </div>
         </div>
         <Link className="back-to-music-button" to="/music">← BACK TO MUSIC</Link>
-        <div className="hero-bottom-note"><span className="scroll-line" /></div>
+        <div className="hero-bottom-note"><span className="scroll-line" /><span>SCROLL TO EXPLORE</span></div>
       </section>
       <audio ref={audioRef} src={song.audio || undefined} crossOrigin="anonymous" preload="metadata" />
       <div className="song-lower-content" dir="ltr">

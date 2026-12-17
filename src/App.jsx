@@ -59,99 +59,39 @@ function ScrollToTop() {
 
 function MusicPage() {
   const navigate = useNavigate()
-  const [query, setQuery] = useState('')
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [notFound, setNotFound] = useState(false)
-  const swiperRef = useRef(null)
-  const activeSong = songs[activeIndex] || songs[0]
-
-  const handleSearch = value => {
-    setQuery(value)
-    if (!value.trim()) { setNotFound(false); return }
-    const matchIndex = songs.findIndex(song =>
-      song.title.toLowerCase().includes(value.trim().toLowerCase()) ||
-      song.slug.toLowerCase().includes(value.trim().toLowerCase())
-    )
-    if (matchIndex >= 0) {
-      setNotFound(false)
-      swiperRef.current?.slideToLoop(matchIndex)
-      setActiveIndex(matchIndex)
-    } else {
-      setNotFound(true)
-    }
-  }
-
-  return (
-    <main className="music-page page-shell">
-      <SiteHeader />
-      <section className="music-intro" dir="ltr">
-        <p className="eyebrow">MUSIC COLLECTION / {String(songs.length).padStart(3, '0')}</p>
-        <h1>MUSIC<span className="heading-dot">.</span></h1>
-        <div className="intro-bottom">
-          <p>A collection of independent releases.<br />Listen closely.</p>
-          <div className="music-count"><span>{String(activeIndex + 1).padStart(2, '0')}</span> / {String(songs.length).padStart(2, '0')}</div>
-        </div>
-      </section>
-
-      <section className="coverflow-section" aria-label="Music collection">
-        <Swiper
-          className="coverflow-stage"
-          modules={[EffectCoverflow]}
-          effect="coverflow"
-          centeredSlides
-          grabCursor
-          loop={songs.length > 2}
-          speed={600}
-          slidesPerView="auto"
-          coverflowEffect={{ rotate: 10, stretch: 120, depth: 200, modifier: 1, slideShadows: false }}
-          onSwiper={swiper => { swiperRef.current = swiper }}
-          onSlideChange={swiper => setActiveIndex(swiper.realIndex)}
-        >
-          {songs.map((song, index) => (
-            <SwiperSlide className="coverflow-slide" key={song.slug}>
-              <button
-                type="button"
-                className="coverflow-card"
-                onClick={() => {
-                  if (index === activeIndex) navigate(`/music/${song.slug}`)
-                  else swiperRef.current?.slideToLoop(index)
-                }}
-                aria-label={index === activeIndex ? `Open ${song.title}` : `Select ${song.title}`}
-                aria-current={index === activeIndex ? 'true' : undefined}
-              >
-                <span className="coverflow-art">
-                  {song.cover ? <img src={song.cover} alt="" /> : <span className="coverflow-artwork-mark">A<span>.</span></span>}
-                  <span className="coverflow-artwork-grain" />
-                  <span className="coverflow-artwork-index">{String(index + 1).padStart(2, '0')} / SINGLE</span>
-                </span>
-                <span className="coverflow-card-caption"><span>{song.title}</span><small>{song.releaseDate}</small></span>
-              </button>
-            </SwiperSlide>
-          ))}
-        </Swiper>
-        <div className="coverflow-controls">
-          <button type="button" className="coverflow-arrow" onClick={() => swiperRef.current?.slidePrev()} aria-label="Previous track">←</button>
-          <div className="coverflow-pagination" aria-label="Choose track">
-            {songs.map((song, index) => <button key={song.slug} type="button" className={index === activeIndex ? 'active' : ''} onClick={() => swiperRef.current?.slideToLoop(index)} aria-label={`Go to ${song.title}`} />)}
-          </div>
-          <button type="button" className="coverflow-arrow" onClick={() => swiperRef.current?.slideNext()} aria-label="Next track">→</button>
-        </div>
-        <div className="coverflow-active-meta">
-          <span className="coverflow-meta-label">NOW SELECTED</span>
-          <Link to={`/music/${activeSong.slug}`} className="coverflow-open-link">DISCOVER TRACK <span>↗</span></Link>
-        </div>
-        <label className="coverflow-search">
-          <span>SEARCH TRACKS</span>
-          <input value={query} onChange={event => handleSearch(event.target.value)} placeholder="Search by title..." aria-label="Search tracks" />
-          <span className="coverflow-search-icon">⌕</span>
-        </label>
-        {notFound && <p className="coverflow-not-found" role="status">Track not found</p>}
-      </section>
-      <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>MADE TO BE HEARD</span></footer>
-    </main>
-  )
+  const [query,setQuery]=useState('')
+  const [activeIndex,setActiveIndex]=useState(0)
+  const [notFound,setNotFound]=useState(false)
+  const [playing,setPlaying]=useState(false)
+  const [currentTime,setCurrentTime]=useState(0)
+  const [duration,setDuration]=useState(0)
+  const swiperRef=useRef(null), audioRef=useRef(null)
+  const activeSong=songs[activeIndex]||songs[0]
+  useEffect(()=>{
+    const audio=audioRef.current;if(!audio)return
+    const update=()=>setCurrentTime(audio.currentTime||0)
+    const loaded=()=>setDuration(Number.isFinite(audio.duration)?audio.duration:0)
+    const ended=()=>{setPlaying(false);const next=(activeIndex+1)%songs.length;setActiveIndex(next);swiperRef.current?.slideToLoop(next)}
+    audio.addEventListener('timeupdate',update);audio.addEventListener('loadedmetadata',loaded);audio.addEventListener('durationchange',loaded);audio.addEventListener('ended',ended)
+    return ()=>{audio.removeEventListener('timeupdate',update);audio.removeEventListener('loadedmetadata',loaded);audio.removeEventListener('durationchange',loaded);audio.removeEventListener('ended',ended)}
+  },[activeIndex])
+  const format=v=>`${Math.floor((v||0)/60).toString().padStart(2,'0')}:${Math.floor((v||0)%60).toString().padStart(2,'0')}`
+  const selectTrack=i=>{if(audioRef.current){audioRef.current.pause();audioRef.current.currentTime=0}setPlaying(false);setCurrentTime(0);setDuration(0);setActiveIndex(i);swiperRef.current?.slideToLoop(i)}
+  const search=value=>{setQuery(value);if(!value.trim()){setNotFound(false);return}const i=songs.findIndex(s=>s.title.toLowerCase().includes(value.trim().toLowerCase())||s.slug.toLowerCase().includes(value.trim().toLowerCase()));if(i>=0){setNotFound(false);selectTrack(i)}else setNotFound(true)}
+  const toggle=async()=>{const audio=audioRef.current;if(!audio||!activeSong.audio)return;try{if(audio.paused){await audio.play();setPlaying(true)}else{audio.pause();setPlaying(false)}}catch{setPlaying(false)}}
+  const step=dir=>selectTrack((activeIndex+dir+songs.length)%songs.length)
+  return <main className="music-page page-shell">
+    <SiteHeader/>
+    <section className="music-intro" dir="ltr"><p className="eyebrow">MUSIC COLLECTION / {String(songs.length).padStart(3,'0')}</p><h1>MUSIC<span className="heading-dot">.</span></h1><div className="intro-bottom"><p>A collection of independent releases.<br/>Listen closely.</p><div className="music-count"><span>{String(activeIndex+1).padStart(2,'0')}</span> / {String(songs.length).padStart(2,'0')}</div></div></section>
+    <section className="reference-music-player" aria-label="Music player">
+      <div className="album-cover"><Swiper className="coverflow-stage" modules={[EffectCoverflow]} effect="coverflow" centeredSlides grabCursor loop={songs.length>2} speed={600} slidesPerView="auto" spaceBetween={40} coverflowEffect={{rotate:25,stretch:0,depth:50,modifier:1,slideShadows:false}} onSwiper={s=>{swiperRef.current=s}} onSlideChange={s=>{setActiveIndex(s.realIndex);setPlaying(false)}}>
+        {songs.map((song,i)=><SwiperSlide className="coverflow-slide" key={song.slug}><button type="button" className="coverflow-card" onClick={()=>i===activeIndex?navigate(`/music/${song.slug}`):selectTrack(i)} aria-label={i===activeIndex?`Open ${song.title}`:`Select ${song.title}`}><span className={`coverflow-art cover-art-${i%3}`}>{song.cover?<img src={song.cover} alt=""/>:<span className="coverflow-artwork-mark">A<span>.</span></span>}<span className="coverflow-artwork-grain"/><span className="coverflow-artwork-index">{String(i+1).padStart(2,'0')} / SINGLE</span></span></button></SwiperSlide>)}
+      </Swiper></div>
+      <div className="music-player reference-player-controls" dir="ltr"><h2>{activeSong.title}</h2><p>Independent release</p><audio ref={audioRef} src={activeSong.audio||undefined} preload="metadata"/><div className="reference-progress-row"><span>{format(currentTime)}</span><input type="range" min="0" max={duration||0} step=".1" value={Math.min(currentTime,duration||0)} disabled={!duration} onChange={e=>{if(audioRef.current){audioRef.current.currentTime=Number(e.target.value);setCurrentTime(Number(e.target.value))}}} aria-label="Track progress"/><span>{duration?format(duration):activeSong.duration}</span></div><div className="controls"><button type="button" onClick={()=>step(-1)} aria-label="Previous track">‹</button><button type="button" className="play-pause-btn" onClick={toggle} disabled={!activeSong.audio} aria-label={playing?'Pause':'Play'}>{playing?'Ⅱ':'▶'}</button><button type="button" onClick={()=>step(1)} aria-label="Next track">›</button></div></div>
+      <label className="coverflow-search"><span>SEARCH TRACKS</span><input value={query} onChange={e=>search(e.target.value)} placeholder="Search by title..." aria-label="Search tracks"/><span className="coverflow-search-icon">⌕</span></label>{notFound&&<p className="coverflow-not-found" role="status">Track not found</p>}
+    </section><footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>MADE TO BE HEARD</span></footer>
+  </main>
 }
-
 function SongDetailPage() {
   const { slug } = useParams()
   const song = songs.find(item => item.slug === slug)

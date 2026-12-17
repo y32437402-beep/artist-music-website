@@ -58,38 +58,83 @@ function ScrollToTop() {
 }
 
 function MusicPage() {
-  const navigate = useNavigate()
+  const navigate=useNavigate()
   const [query,setQuery]=useState('')
   const [activeIndex,setActiveIndex]=useState(0)
   const [notFound,setNotFound]=useState(false)
   const [playing,setPlaying]=useState(false)
   const [currentTime,setCurrentTime]=useState(0)
   const [duration,setDuration]=useState(0)
-  const swiperRef=useRef(null), audioRef=useRef(null)
+  const swiperRef=useRef(null),audioRef=useRef(null),playingRef=useRef(false)
   const activeSong=songs[activeIndex]||songs[0]
+  useEffect(()=>{playingRef.current=playing},[playing])
   useEffect(()=>{
     const audio=audioRef.current;if(!audio)return
-    const update=()=>setCurrentTime(audio.currentTime||0)
-    const loaded=()=>setDuration(Number.isFinite(audio.duration)?audio.duration:0)
-    const ended=()=>{setPlaying(false);const next=(activeIndex+1)%songs.length;setActiveIndex(next);swiperRef.current?.slideToLoop(next)}
-    audio.addEventListener('timeupdate',update);audio.addEventListener('loadedmetadata',loaded);audio.addEventListener('durationchange',loaded);audio.addEventListener('ended',ended)
-    return ()=>{audio.removeEventListener('timeupdate',update);audio.removeEventListener('loadedmetadata',loaded);audio.removeEventListener('durationchange',loaded);audio.removeEventListener('ended',ended)}
+    const onTime=()=>setCurrentTime(audio.currentTime||0)
+    const onMeta=()=>setDuration(Number.isFinite(audio.duration)?audio.duration:0)
+    const onEnded=()=>{const next=(activeIndex+1)%songs.length;setPlaying(false);setActiveIndex(next);swiperRef.current?.slideTo(next)}
+    audio.addEventListener('timeupdate',onTime);audio.addEventListener('loadedmetadata',onMeta);audio.addEventListener('durationchange',onMeta);audio.addEventListener('ended',onEnded)
+    return()=>{audio.removeEventListener('timeupdate',onTime);audio.removeEventListener('loadedmetadata',onMeta);audio.removeEventListener('durationchange',onMeta);audio.removeEventListener('ended',onEnded)}
   },[activeIndex])
   const format=v=>`${Math.floor((v||0)/60).toString().padStart(2,'0')}:${Math.floor((v||0)%60).toString().padStart(2,'0')}`
-  const selectTrack=i=>{if(audioRef.current){audioRef.current.pause();audioRef.current.currentTime=0}setPlaying(false);setCurrentTime(0);setDuration(0);setActiveIndex(i);swiperRef.current?.slideToLoop(i)}
-  const search=value=>{setQuery(value);if(!value.trim()){setNotFound(false);return}const i=songs.findIndex(s=>s.title.toLowerCase().includes(value.trim().toLowerCase())||s.slug.toLowerCase().includes(value.trim().toLowerCase()));if(i>=0){setNotFound(false);selectTrack(i)}else setNotFound(true)}
-  const toggle=async()=>{const audio=audioRef.current;if(!audio||!activeSong.audio)return;try{if(audio.paused){await audio.play();setPlaying(true)}else{audio.pause();setPlaying(false)}}catch{setPlaying(false)}}
-  const step=dir=>selectTrack((activeIndex+dir+songs.length)%songs.length)
+  const changeTrack=index=>{
+    if(index===activeIndex)return
+    const keepPlaying=playingRef.current
+    if(audioRef.current){audioRef.current.pause();audioRef.current.currentTime=0}
+    setCurrentTime(0);setDuration(0);setActiveIndex(index);setPlaying(false)
+    if(swiperRef.current&&swiperRef.current.realIndex!==index)swiperRef.current.slideToLoop(index)
+    if(keepPlaying){window.setTimeout(async()=>{const audio=audioRef.current;if(audio&&songs[index]?.audio){try{await audio.play();setPlaying(true)}catch{setPlaying(false)}}},80)}
+  }
+  const search=value=>{
+    setQuery(value)
+    if(!value.trim()){setNotFound(false);return}
+    const found=songs.findIndex(s=>s.title.toLowerCase().includes(value.trim().toLowerCase())||s.slug.toLowerCase().includes(value.trim().toLowerCase()))
+    if(found>=0){setNotFound(false);changeTrack(found)}else setNotFound(true)
+  }
+  const toggle=async()=>{
+    const audio=audioRef.current;if(!audio||!activeSong.audio)return
+    try{if(audio.paused){await audio.play();setPlaying(true)}else{audio.pause();setPlaying(false)}}catch{setPlaying(false)}
+  }
+  const step=direction=>changeTrack((activeIndex+direction+songs.length)%songs.length)
   return <main className="music-page page-shell">
     <SiteHeader/>
-    <section className="music-intro" dir="ltr"><p className="eyebrow">MUSIC COLLECTION / {String(songs.length).padStart(3,'0')}</p><h1>MUSIC<span className="heading-dot">.</span></h1><div className="intro-bottom"><p>A collection of independent releases.<br/>Listen closely.</p><div className="music-count"><span>{String(activeIndex+1).padStart(2,'0')}</span> / {String(songs.length).padStart(2,'0')}</div></div></section>
-    <section className="reference-music-player" aria-label="Music player">
-      <div className="album-cover"><Swiper className="coverflow-stage" modules={[EffectCoverflow]} effect="coverflow" centeredSlides grabCursor loop={songs.length>2} speed={600} slidesPerView="auto" spaceBetween={40} coverflowEffect={{rotate:25,stretch:0,depth:50,modifier:1,slideShadows:false}} onSwiper={s=>{swiperRef.current=s}} onSlideChange={s=>{setActiveIndex(s.realIndex);setPlaying(false)}}>
-        {songs.map((song,i)=><SwiperSlide className="coverflow-slide" key={song.slug}><button type="button" className="coverflow-card" onClick={()=>i===activeIndex?navigate(`/music/${song.slug}`):selectTrack(i)} aria-label={i===activeIndex?`Open ${song.title}`:`Select ${song.title}`}><span className={`coverflow-art cover-art-${i%3}`}>{song.cover?<img src={song.cover} alt=""/>:<span className="coverflow-artwork-mark">A<span>.</span></span>}<span className="coverflow-artwork-grain"/><span className="coverflow-artwork-index">{String(i+1).padStart(2,'0')} / SINGLE</span></span></button></SwiperSlide>)}
-      </Swiper></div>
-      <div className="music-player reference-player-controls" dir="ltr"><h2>{activeSong.title}</h2><p>Independent release</p><audio ref={audioRef} src={activeSong.audio||undefined} preload="metadata"/><div className="reference-progress-row"><span>{format(currentTime)}</span><input type="range" min="0" max={duration||0} step=".1" value={Math.min(currentTime,duration||0)} disabled={!duration} onChange={e=>{if(audioRef.current){audioRef.current.currentTime=Number(e.target.value);setCurrentTime(Number(e.target.value))}}} aria-label="Track progress"/><span>{duration?format(duration):activeSong.duration}</span></div><div className="controls"><button type="button" onClick={()=>step(-1)} aria-label="Previous track">‹</button><button type="button" className="play-pause-btn" onClick={toggle} disabled={!activeSong.audio} aria-label={playing?'Pause':'Play'}>{playing?'Ⅱ':'▶'}</button><button type="button" onClick={()=>step(1)} aria-label="Next track">›</button></div></div>
-      <label className="coverflow-search"><span>SEARCH TRACKS</span><input value={query} onChange={e=>search(e.target.value)} placeholder="Search by title..." aria-label="Search tracks"/><span className="coverflow-search-icon">⌕</span></label>{notFound&&<p className="coverflow-not-found" role="status">Track not found</p>}
-    </section><footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>MADE TO BE HEARD</span></footer>
+    <section className="music-intro" dir="ltr">
+      <p className="eyebrow">MUSIC COLLECTION / {String(songs.length).padStart(3,'0')}</p>
+      <h1>MUSIC<span className="heading-dot">.</span></h1>
+      <div className="intro-bottom"><p>A collection of independent releases.<br/>Listen closely.</p><div className="music-count"><span>{String(activeIndex+1).padStart(2,'0')}</span> / {String(songs.length).padStart(2,'0')}</div></div>
+    </section>
+    <section className="music-reference-layout" aria-label="Music player">
+      <div className="album-cover">
+        <Swiper className="music-swiper" modules={[EffectCoverflow]} effect="coverflow" centeredSlides initialSlide={Math.floor(songs.length/2)} slidesPerView="auto" grabCursor spaceBetween={40} speed={650} loop={songs.length>2}
+          coverflowEffect={{rotate:25,stretch:0,depth:50,modifier:1,slideShadows:false}}
+          onSwiper={swiper=>{swiperRef.current=swiper;swiper.slideToLoop(activeIndex,0)}}
+          onSlideChange={swiper=>{const index=swiper.realIndex;if(index!==activeIndex){const keep=playingRef.current;if(audioRef.current){audioRef.current.pause();audioRef.current.currentTime=0}setCurrentTime(0);setDuration(0);setActiveIndex(index);setPlaying(false);if(keep&&songs[index]?.audio){const audio=audioRef.current;window.setTimeout(()=>audio?.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false)),100)}}}}>
+          {songs.map((song,index)=><SwiperSlide className="music-swiper-slide" key={song.slug}>
+            <button className="music-cover-button" type="button" onClick={()=>{if(index===activeIndex)navigate(`/music/${song.slug}`);else changeTrack(index)}} aria-label={index===activeIndex?`Open ${song.title}`:`Select ${song.title}`}>
+              <span className={`music-cover-art music-cover-art-${index%3}`}>
+                {song.cover?<img src={song.cover} alt=""/>:<span className="music-cover-monogram">A<span>.</span></span>}
+                <span className="music-cover-overlay"><span className="music-cover-open">↗</span></span>
+                <span className="music-cover-number">{String(index+1).padStart(2,'0')}</span>
+              </span>
+            </button>
+          </SwiperSlide>)}
+        </Swiper>
+      </div>
+      <div className="music-player music-reference-player" dir="ltr">
+        <h2>{activeSong.title}</h2><p>Independent release</p>
+        <audio ref={audioRef} src={activeSong.audio||undefined} preload="metadata"/>
+        <input className="music-reference-progress" type="range" min="0" max={duration||0} step=".1" value={Math.min(currentTime,duration||0)} disabled={!duration} onChange={e=>{if(audioRef.current){audioRef.current.currentTime=Number(e.target.value);setCurrentTime(Number(e.target.value))}}} aria-label="Track progress"/>
+        <div className="music-reference-time"><span>{format(currentTime)}</span><span>{duration?format(duration):activeSong.duration}</span></div>
+        <div className="controls">
+          <button className="backward" type="button" onClick={()=>step(-1)} aria-label="Previous track">‹</button>
+          <button className="play-pause-btn" type="button" onClick={toggle} disabled={!activeSong.audio} aria-label={playing?'Pause':'Play'}>{playing?'Ⅱ':'▶'}</button>
+          <button className="forward" type="button" onClick={()=>step(1)} aria-label="Next track">›</button>
+        </div>
+      </div>
+      <label className="coverflow-search"><span>SEARCH TRACKS</span><input value={query} onChange={e=>search(e.target.value)} placeholder="Search by title..." aria-label="Search tracks"/><span className="coverflow-search-icon">⌕</span></label>
+      {notFound&&<p className="coverflow-not-found" role="status">Track not found</p>}
+    </section>
+    <footer className="page-footer"><span>© {new Date().getFullYear()} ARTIST</span><span>MADE TO BE HEARD</span></footer>
   </main>
 }
 function SongDetailPage() {

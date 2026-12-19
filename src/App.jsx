@@ -260,12 +260,18 @@ function PlaceholderPage({ title }) {
 }
 
 export default function App() {
-  return <><ScrollToTop /><Routes>
-    <Route path="/" element={<HomePage />} />
-    <Route path="/music" element={<MusicPage />} />
-    <Route path="/music/:slug" element={<SongDetailPage />} />
-    <Route path="/about" element={<PlaceholderPage title="ABOUT THE ARTIST" />} />
-    <Route path="/contact" element={<PlaceholderPage title="CONTACT" />} />
-    <Route path="*" element={<HomePage />} />
-  </Routes></>
+  const location = useLocation()
+  return <>
+    <ScrollToTop />
+    <div key={location.pathname} className="route-transition">
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/music" element={<MusicPage />} />
+        <Route path="/music/:slug" element={<SongDetailPage />} />
+        <Route path="/about" element={<PlaceholderPage title="ABOUT THE ARTIST" />} />
+        <Route path="/contact" element={<PlaceholderPage title="CONTACT" />} />
+        <Route path="*" element={<HomePage />} />
+      </Routes>
+    </div>
+  </>
 }

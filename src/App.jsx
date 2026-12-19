@@ -101,21 +101,17 @@ function MusicPage() {
       if(found<0){setNotFound(true);return}
       setNotFound(false)
       const target=albumCoverRef.current
-      // Close the mobile keyboard before measuring the viewport and scrolling.
+      // Dismiss the mobile keyboard first, then use native smooth scrolling.
       if(document.activeElement instanceof HTMLElement) document.activeElement.blur()
       if(scrollTimerRef.current) window.clearTimeout(scrollTimerRef.current)
       scrollTimerRef.current=window.setTimeout(()=>{
-        if(target){
-          const rect=target.getBoundingClientRect()
-          const top=rect.top+window.scrollY-Math.max(18,Math.round(window.innerHeight*.16))
-          window.scrollTo({top:Math.max(0,top),behavior:'smooth'})
-        }
+        if(target) target.scrollIntoView({behavior:'smooth',block:'start'})
         window.setTimeout(()=>{
           if(!swiperRef.current)return
-          swiperRef.current.slideToLoop(found,650)
+          swiperRef.current.slideToLoop(found,700)
           changeTrack(found)
-        },650)
-      },100)
+        },750)
+      },260)
     },1000)
   }
 

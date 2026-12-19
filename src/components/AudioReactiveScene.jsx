@@ -79,7 +79,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
    const mouse=e=>{uniforms.iMouse.value.set(e.clientX,e.clientY);if(cursor.current){cursor.current.style.left=e.clientX+'px';cursor.current.style.top=e.clientY+'px'}}
    window.addEventListener('mousemove',mouse,{passive:true})
    updateColors()
-   gui=new dat.GUI({width:300,autoPlace:false});root.parentElement?.appendChild(gui.domElement);guiRef.current=gui;gui.domElement.style.display='none';gui.domElement.style.opacity='0';gui.domElement.style.transform='translateY(-8px)';gui.domElement.setAttribute('aria-label','Visualizer controls')
+   gui=new dat.GUI({width:300,autoPlace:false});gui.domElement.classList.add('ac');root.parentElement?.appendChild(gui.domElement);guiRef.current=gui;gui.domElement.style.display='none';gui.domElement.style.opacity='0';gui.domElement.style.transform='translateY(-8px)';gui.domElement.setAttribute('aria-label','Visualizer controls')
    const add=(folder,key,min,max,label)=>folder.add(settings,key,min,max).name(label).onChange(v=>uniforms[key].value=v)
    const animation=gui.addFolder('Animation');add(animation,'baseSpeed',.1,3,'Motion speed');add(animation,'idleSpeed',.01,.5,'Idle speed')
    const audioFolder=gui.addFolder('Audio Reactivity');add(audioFolder,'bassReactivity',0,3,'Bass response');add(audioFolder,'midReactivity',0,3,'Mid response');add(audioFolder,'highReactivity',0,3,'Treble response')

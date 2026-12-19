@@ -1792,3 +1792,55 @@ body { font-family: var(--font-body); background: var(--ground-deep); }
 html { scroll-behavior:smooth; }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 .music-reference-layout .album-cover { scroll-margin-top:24px; }
+
+
+/* Global route entrance: restrained, upward reveal on every page change. */
+.route-transition {
+  animation: route-page-arrive .72s cubic-bezier(.2,.72,.22,1) both;
+}
+@keyframes route-page-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.route-transition .site-header,
+.route-transition .music-intro,
+.route-transition .music-reference-layout,
+.route-transition .page-footer,
+.route-transition .not-found > :not(.site-header),
+.route-transition .song-title-block,
+.route-transition .hero-title-block,
+.route-transition .hero-player-wrap,
+.route-transition .back-to-music-button,
+.route-transition .hero-bottom-note,
+.route-transition .song-lower-content {
+  animation: route-element-rise .82s cubic-bezier(.18,.72,.24,1) both;
+}
+.route-transition .site-header { animation-delay: .06s; }
+.route-transition .music-intro,
+.route-transition .hero-title-block,
+.route-transition .not-found > :not(.site-header) { animation-delay: .13s; }
+.route-transition .music-reference-layout,
+.route-transition .hero-player-wrap,
+.route-transition .song-lower-content { animation-delay: .22s; }
+.route-transition .page-footer,
+.route-transition .back-to-music-button,
+.route-transition .hero-bottom-note { animation-delay: .3s; }
+@keyframes route-element-rise {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-transition,
+  .route-transition .site-header,
+  .route-transition .music-intro,
+  .route-transition .music-reference-layout,
+  .route-transition .page-footer,
+  .route-transition .not-found > :not(.site-header),
+  .route-transition .hero-title-block,
+  .route-transition .hero-player-wrap,
+  .route-transition .back-to-music-button,
+  .route-transition .hero-bottom-note,
+  .route-transition .song-lower-content {
+    animation: none !important;
+  }
+}

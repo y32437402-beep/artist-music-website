@@ -10,7 +10,7 @@ const initial = {
   lineThickness:1.8,lineStraightness:2.53,idleWaveHeight:.01,transitionSmoothness:.03,
   colorPreset:'Warm',bgColorDown:[40,20,10],bgColorUp:[20,10,5],
   color1In:[255,200,0],color1Out:[255,100,0],color2In:[255,100,100],color2Out:[200,50,50],
-  color3In:[255,150,50],color3Out:[200,100,0],enableGrain:false,grainIntensity:0,
+  color3In:[255,150,50],color3Out:[200,100,0],enableGrain:true,grainIntensity:.075,
   grainSpeed:2,grainMean:0,grainVariance:.5,grainBlendMode:'Additive',showGui:true,showDebug:false
 }
 const presets = {

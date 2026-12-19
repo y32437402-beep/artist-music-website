@@ -125,6 +125,7 @@ export default function AudioReactiveScene({audioRef,playing,onTogglePlayback,tr
  },[audioRef,trackKey])
  return <>
   <div className="audio-reactive-scene" ref={host} aria-hidden="true"/>
+  <button className="visualizer-play-button" type="button" onClick={onTogglePlayback} aria-label={playing?'Pause track':'Play track'}>{playing?'Ⅱ  PAUSE':'▶  PLAY'}</button>
   <button className={`open-controls-button ${controlsOpen?'is-open':''}`} type="button" aria-expanded={controlsOpen} onClick={()=>setControlsOpen(open=>!open)}>{controlsOpen?'CLOSE CONTROLS':'OPEN CONTROLS'}</button>
   <div className="visualizer-cursor" ref={cursor} aria-hidden="true"/>
   <div className="visualizer-fps" ref={fps}>FPS: 0</div>

@@ -1480,3 +1480,106 @@ body { font-family: var(--font-body); background: var(--ground-deep); }
 
 
 @media(max-width:700px){.music-reference-layout .music-swiper{height:clamp(330px,104vw,420px);padding:30px 0 86px}.music-reference-layout .music-swiper-slide{width:clamp(190px,62vw,245px);aspect-ratio:.82}.music-reference-layout .music-cover-button,.music-reference-layout .music-cover-art{height:100%}.music-reference-layout .music-cover-art img{object-fit:cover}}@media(max-width:380px){.music-reference-layout .music-swiper{height:350px}.music-reference-layout .music-swiper-slide{width:190px}}
+
+/* Search gesture and mobile carousel stability. */
+.music-reference-layout .music-swiper {
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.music-reference-layout .music-swiper .swiper-wrapper { align-items:center; }
+.music-reference-layout .music-cover-button { touch-action:pan-y; -webkit-tap-highlight-color:transparent; }
+@media (max-width:700px) {
+  .music-reference-layout .music-swiper { touch-action:pan-y; }
+  .music-reference-layout .music-swiper-slide { height:auto; }
+}
+
+/* Track title replaces the original CodePen quote; keep the normal system cursor. */
+.track-name-title {
+  max-width:100%;
+  overflow-wrap:anywhere;
+  font-family:'Boldonse',sans-serif !important;
+  font-size:clamp(42px,8.4vw,116px) !important;
+  line-height:1.16 !important;
+  letter-spacing:-.045em !important;
+  text-transform:uppercase;
+}
+.hero-title-block .hero-kicker {
+  font-family:'Bodoni Moda',Georgia,serif;
+  font-style:italic;
+  letter-spacing:.12em;
+  color:rgba(245,231,213,.72);
+}
+.visualizer-cursor { display:none !important; }
+.song-hero, .song-hero * { cursor:auto; }
+
+/* CodePen-style controls dock: top-right, compact header and a single aligned panel. */
+.open-controls-button {
+  position:fixed !important;
+  top:18px !important;
+  right:clamp(18px,3vw,42px) !important;
+  z-index:110 !important;
+  width:300px !important;
+  min-width:0 !important;
+  height:34px !important;
+  padding:0 12px !important;
+  border:1px solid rgba(255,255,255,.16) !important;
+  border-bottom:0 !important;
+  border-radius:3px 3px 0 0 !important;
+  color:#eee !important;
+  background:rgba(18,18,18,.94) !important;
+  backdrop-filter:blur(16px);
+  font:10px var(--mono) !important;
+  letter-spacing:.13em !important;
+  text-align:left !important;
+}
+.open-controls-button::after { content:'⌄'; float:right; color:#aaa; font-size:14px; }
+.open-controls-button.is-open::after { content:'⌃'; }
+.dg.ac {
+  position:fixed !important;
+  top:52px !important;
+  right:clamp(18px,3vw,42px) !important;
+  left:auto !important;
+  z-index:109 !important;
+  width:300px !important;
+  max-height:calc(100svh - 68px) !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  scrollbar-width:thin;
+  background:rgba(18,18,18,.96) !important;
+  border:1px solid rgba(255,255,255,.16);
+  border-top:0;
+  box-shadow:0 18px 55px rgba(0,0,0,.38);
+}
+.dg.main { width:100% !important; }
+.dg .close-button { display:none !important; }
+.dg .cr { min-height:28px; border-left:3px solid transparent !important; }
+.dg .cr:hover { border-left-color:#d59a68 !important; }
+.dg .property-name { color:#d7d7d7 !important; font:10px var(--mono) !important; }
+.dg .c input,.dg .c select { font:10px var(--mono) !important; }
+.dg .folder { border-left:0 !important; }
+.dg .folder .title { height:30px !important; line-height:30px !important; color:#eee !important; background:#252525 !important; font:10px var(--mono) !important; letter-spacing:.08em; }
+.dg .folder .title:hover { background:#333 !important; }
+.dg .slider { background:#3a3029 !important; }
+.dg .slider-fg { background:#d59a68 !important; }
+.dg .c .slider:hover { background:#514033 !important; }
+@media(max-width:760px) {
+  .open-controls-button {
+    top:80px !important;
+    right:12px !important;
+    width:min(276px,calc(100vw - 24px)) !important;
+    height:34px !important;
+  }
+  .dg.ac {
+    top:114px !important;
+    right:12px !important;
+    width:min(276px,calc(100vw - 24px)) !important;
+    max-height:calc(100svh - 126px) !important;
+  }
+  .track-name-title { font-size:clamp(34px,9vw,66px) !important; line-height:1.2 !important; }
+}
+@media(max-width:370px) {
+  .open-controls-button { top:76px !important; }
+  .dg.ac { top:110px !important; }
+}

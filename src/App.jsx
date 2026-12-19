@@ -10,7 +10,7 @@ const songs = [
   { slug: 'track-02', title: 'TRACK 02', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/1afe4c6a-0287-43f0-9076-92f8be49d9dc', audio: '', links: [] },
   { slug: 'track-03', title: 'TRACK 03', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/abaa23bd-8c93-4219-a3ef-0d0cb6f12566', audio: '', links: [] },
   { slug: 'track-04', title: 'TRACK 04', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/bd9bcc80-a9ab-4d54-a460-ffdb77f22a72', audio: '', links: [] },
-  { slug: 'track-05', title: 'TRACK 05', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/18bc2436-740b-44c4-9dd8-fd7be51a07ad', audio: '', links: [] },
+  { slug: 'track-05', title: 'MIDNIGHT ECHO', releaseDate: 'Release date', duration: '--:--', description: 'A sample release added to test the audio player and reactive visualizer.', lyrics: 'Sample lyrics will be added when the final release is ready.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/18bc2436-740b-44c4-9dd8-fd7be51a07ad', audio: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', links: [] },
   { slug: 'track-06', title: 'TRACK 06', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/4c5c1727-8b32-48c1-91de-b0496ccf10f6', audio: '', links: [] },
   { slug: 'track-07', title: 'TRACK 07', releaseDate: 'Release date', duration: '--:--', description: 'Details for this track will be added soon.', lyrics: 'Lyrics will be added soon.', cover: 'https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/23e440e5-a0fa-4a85-8175-bcc485a20ee6', audio: '', links: [] },
 ]
@@ -92,15 +92,26 @@ function MusicPage() {
   const search=value=>{
     setQuery(value)
     if(searchTimerRef.current)window.clearTimeout(searchTimerRef.current)
-    if(!value.trim()){setNotFound(false);return}
-    const term=value.trim().toLowerCase()
-    const found=songs.findIndex(s=>s.title.toLowerCase().includes(term)||s.slug.toLowerCase().includes(term))
-    if(found<0){setNotFound(true);return}
     setNotFound(false)
-    const section=musicSectionRef.current
-    if(section){const top=section.getBoundingClientRect().top+window.scrollY-72;window.scrollTo({top:Math.max(0,top),behavior:'smooth'})}
-    searchTimerRef.current=window.setTimeout(()=>{swiperRef.current?.slideToLoop(found,650);changeTrack(found)},520)
+    if(!value.trim())return
+    searchTimerRef.current=window.setTimeout(()=>{
+      const term=value.trim().toLowerCase()
+      const found=songs.findIndex(s=>s.title.toLowerCase().includes(term)||s.slug.toLowerCase().includes(term))
+      if(found<0){setNotFound(true);return}
+      setNotFound(false)
+      const section=musicSectionRef.current
+      if(section){
+        const top=section.getBoundingClientRect().top+window.scrollY-72
+        window.scrollTo({top:Math.max(0,top),behavior:'smooth'})
+      }
+      window.setTimeout(()=>{
+        if(!swiperRef.current)return
+        swiperRef.current.slideToLoop(found,650)
+        changeTrack(found)
+      },420)
+    },1000)
   }
+
   const toggle=async()=>{
     const audio=audioRef.current;if(!audio||!activeSong.audio)return
     try{if(audio.paused){await audio.play();setPlaying(true)}else{audio.pause();setPlaying(false)}}catch{setPlaying(false)}
@@ -200,9 +211,9 @@ function SongDetailPage() {
         <AudioReactiveScene audioRef={audioRef} playing={playing} onTogglePlayback={togglePlayback} trackKey={song.slug} />
         <div className="hero-shade" />
         <div className="hero-title-block">
-          <p className="hero-kicker">FIND BEAUTY IN THE SPACE BETWEEN SOUND</p>
-          <h1 dir="ltr">THE ART OF<br/>LISTENING<span className="heading-dot">.</span></h1>
-          <p className="hero-artist">A sound experience · {song.title}</p>
+          <p className="hero-kicker">NOW PLAYING</p>
+          <h1 className="track-name-title" dir="ltr">{song.title}<span className="heading-dot">.</span></h1>
+          <p className="hero-artist">OFFICIAL TRACK EXPERIENCE</p>
         </div>
         <div className="hero-player-wrap">
           <div className="hero-player">

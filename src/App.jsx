@@ -27,7 +27,7 @@ function SiteHeader({ song = false }) {
         <Link className={isActive('/music') ? 'active' : ''} to="/music">MUSIC</Link>
         <Link className={isActive('/contact') ? 'active' : ''} to="/contact">CONTACT</Link>
       </nav>
-      <span className="header-index">INDEPENDENT ARTIST</span>
+      {!song && <span className="header-index">INDEPENDENT ARTIST</span>}
     </header>
   )
 }
@@ -69,7 +69,7 @@ function MusicPage() {
   const [playing,setPlaying]=useState(false)
   const [currentTime,setCurrentTime]=useState(0)
   const [duration,setDuration]=useState(0)
-  const swiperRef=useRef(null),audioRef=useRef(null),playingRef=useRef(false),musicSectionRef=useRef(null),searchTimerRef=useRef(null)
+  const swiperRef=useRef(null),audioRef=useRef(null),playingRef=useRef(false),musicSectionRef=useRef(null),albumCoverRef=useRef(null),searchTimerRef=useRef(null),scrollTimerRef=useRef(null)
   const activeSong=songs[activeIndex]||songs[0]
   useEffect(()=>{playingRef.current=playing},[playing])
   useEffect(()=>{
@@ -89,6 +89,7 @@ function MusicPage() {
     if(swiperRef.current&&swiperRef.current.realIndex!==index)swiperRef.current.slideToLoop(index)
     if(keepPlaying){window.setTimeout(async()=>{const audio=audioRef.current;if(audio&&songs[index]?.audio){try{await audio.play();setPlaying(true)}catch{setPlaying(false)}}},80)}
   }
+  useEffect(()=>()=>{if(searchTimerRef.current)window.clearTimeout(searchTimerRef.current);if(scrollTimerRef.current)window.clearTimeout(scrollTimerRef.current)},[])
   const search=value=>{
     setQuery(value)
     if(searchTimerRef.current)window.clearTimeout(searchTimerRef.current)
@@ -99,16 +100,22 @@ function MusicPage() {
       const found=songs.findIndex(s=>s.title.toLowerCase().includes(term)||s.slug.toLowerCase().includes(term))
       if(found<0){setNotFound(true);return}
       setNotFound(false)
-      const section=musicSectionRef.current
-      if(section){
-        const top=section.getBoundingClientRect().top+window.scrollY-72
-        window.scrollTo({top:Math.max(0,top),behavior:'smooth'})
-      }
-      window.setTimeout(()=>{
-        if(!swiperRef.current)return
-        swiperRef.current.slideToLoop(found,650)
-        changeTrack(found)
-      },420)
+      const target=albumCoverRef.current
+      // Close the mobile keyboard before measuring the viewport and scrolling.
+      if(document.activeElement instanceof HTMLElement) document.activeElement.blur()
+      if(scrollTimerRef.current) window.clearTimeout(scrollTimerRef.current)
+      scrollTimerRef.current=window.setTimeout(()=>{
+        if(target){
+          const rect=target.getBoundingClientRect()
+          const top=rect.top+window.scrollY-Math.max(18,Math.round(window.innerHeight*.16))
+          window.scrollTo({top:Math.max(0,top),behavior:'smooth'})
+        }
+        window.setTimeout(()=>{
+          if(!swiperRef.current)return
+          swiperRef.current.slideToLoop(found,650)
+          changeTrack(found)
+        },650)
+      },100)
     },1000)
   }
 
@@ -125,7 +132,7 @@ function MusicPage() {
       <div className="intro-bottom"><p>A collection of independent releases.<br/>Listen closely.</p></div>
     </section>
     <section ref={musicSectionRef} className="music-reference-layout" aria-label="Music player">
-      <div className="album-cover">
+      <div className="album-cover" ref={albumCoverRef}>
         <Swiper className="music-swiper" modules={[EffectCoverflow]} effect="coverflow" centeredSlides initialSlide={3} slidesPerView="auto" grabCursor spaceBetween={40} speed={650} loop={songs.length>2}
           coverflowEffect={{rotate:25,stretch:0,depth:50,modifier:1,slideShadows:false}}
           onSwiper={swiper=>{swiperRef.current=swiper;swiper.slideToLoop(activeIndex,0)}}

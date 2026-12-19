@@ -1583,3 +1583,99 @@ body { font-family: var(--font-body); background: var(--ground-deep); }
   .open-controls-button { top:76px !important; }
   .dg.ac { top:110px !important; }
 }
+
+
+/* Final track-page alignment: CodePen scene inside the hero, never fixed to viewport. */
+.song-hero { position:relative; min-height:100svh; overflow:hidden; cursor:auto !important; }
+.song-hero::after { content:none !important; display:none !important; animation:none !important; }
+.song-hero > .site-header { z-index:40; }
+.song-hero > .site-header .header-index { display:none !important; }
+.audio-reactive-scene { position:absolute; inset:0; z-index:1; pointer-events:none; }
+.audio-reactive-scene canvas { position:absolute !important; inset:0; width:100% !important; height:100% !important; }
+.hero-shade { z-index:2; }
+.hero-title-block { z-index:4; top:44%; }
+.hero-player-wrap { z-index:4; }
+.hero-bottom-note { z-index:4; }
+.visualizer-fps { z-index:8; top:92px; right:24px; }
+.visualizer-cursor { display:none !important; }
+.song-hero, .song-hero * { cursor:auto !important; }
+
+/* Controls are anchored to the track hero and scroll away with it. */
+.open-controls-button {
+  position:absolute !important;
+  top:18px !important;
+  right:20px !important;
+  z-index:42 !important;
+  width:168px !important;
+  height:58px !important;
+  border:1px solid rgba(220,202,175,.2) !important;
+  border-radius:5px !important;
+  background:rgba(12,11,10,.72) !important;
+  color:#ead8bd !important;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  font:10px var(--mono) !important;
+  letter-spacing:.12em !important;
+  cursor:pointer !important;
+}
+.open-controls-button::after { content:'⌄'; margin-left:12px; color:#c9a56e; }
+.open-controls-button.is-open::after { content:'⌃'; }
+.song-hero > .dg.ac {
+  position:absolute !important;
+  top:84px !important;
+  right:20px !important;
+  left:auto !important;
+  z-index:41 !important;
+  width:300px !important;
+  max-height:min(68svh,620px) !important;
+  overflow:auto !important;
+  background:rgba(12,11,10,.96) !important;
+  border:1px solid rgba(220,202,175,.18) !important;
+  box-shadow:0 18px 55px rgba(0,0,0,.48);
+}
+.song-hero > .dg.ac .dg.main { width:100% !important; }
+.song-hero > .dg.ac .close-button { display:none !important; }
+@media(max-width:900px) {
+  .song-hero > .site-header {
+    width:calc(100% - 28px) !important;
+    left:14px !important;
+    right:14px !important;
+    top:12px !important;
+    height:56px !important;
+    padding:0 13px !important;
+    animation:none !important;
+  }
+  .song-hero > .site-header .main-nav { gap:clamp(8px,2.4vw,15px) !important; }
+  .song-hero > .site-header .main-nav a { font-size:8px !important; letter-spacing:.04em !important; }
+  .open-controls-button {
+    top:82px !important;
+    right:14px !important;
+    width:148px !important;
+    height:40px !important;
+  }
+  .song-hero > .dg.ac {
+    top:128px !important;
+    right:14px !important;
+    width:min(300px,calc(100% - 28px)) !important;
+    max-height:calc(100svh - 148px) !important;
+  }
+  .visualizer-fps { top:132px; right:18px; }
+  .hero-title-block { top:46%; }
+  .hero-player-wrap { bottom:48px !important; }
+  .hero-bottom-note { display:none; }
+}
+@media(max-width:420px) {
+  .song-hero > .site-header { padding:0 9px !important; }
+  .song-hero > .site-header .wordmark { font-size:9px !important; letter-spacing:.1em !important; }
+  .song-hero > .site-header .main-nav { gap:7px !important; }
+  .song-hero > .site-header .main-nav a { font-size:7px !important; }
+  .open-controls-button { top:78px !important; right:12px !important; width:138px !important; height:38px !important; }
+  .song-hero > .dg.ac { top:120px !important; right:12px !important; }
+}
+
+/* Mobile search result: scroll to the cover row, not the player wrapper. */
+.music-reference-layout .album-cover { scroll-margin-top:18px; }
+@media(max-width:760px) {
+  .music-reference-layout .album-cover { width:100%; }
+  .music-reference-layout .music-swiper { touch-action:pan-y; }
+}

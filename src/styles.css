@@ -1899,3 +1899,56 @@ html { scroll-behavior:smooth; }
   .visualizer-play-button { min-width:82px !important; padding:0 9px !important; }
   .open-controls-button { width:132px !important; }
 }
+
+
+/* Critical layout fix: route entrance animations must preserve centering transforms. */
+.route-transition .hero-title-block {
+  animation-name: route-centered-title-arrive !important;
+}
+.route-transition .hero-player-wrap {
+  animation-name: route-centered-player-arrive !important;
+}
+@keyframes route-centered-title-arrive {
+  from { opacity: 0; transform: translate3d(-50%, calc(-50% + 24px), 0); }
+  to   { opacity: 1; transform: translate3d(-50%, -50%, 0); }
+}
+@keyframes route-centered-player-arrive {
+  from { opacity: 0; transform: translate3d(-50%, 24px, 0); }
+  to   { opacity: 1; transform: translate3d(-50%, 0, 0); }
+}
+/* Keep long track names inside the viewport on desktop and mobile. */
+.song-hero .hero-title-block {
+  left: 50% !important;
+  width: min(92vw, 1120px) !important;
+  max-width: calc(100% - 32px) !important;
+  text-align: center !important;
+}
+.song-hero .track-name-title {
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-align: center;
+  font-size: clamp(42px, 7.2vw, 96px) !important;
+  line-height: 1.22 !important;
+  letter-spacing: -.035em !important;
+}
+.song-hero .hero-title-block .hero-kicker,
+.song-hero .hero-title-block .hero-artist {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.song-hero .hero-player-wrap {
+  left: 50% !important;
+  width: min(620px, calc(100% - 40px)) !important;
+  transform: translateX(-50%);
+}
+@media (max-width: 760px) {
+  .song-hero .track-name-title {
+    font-size: clamp(34px, 9vw, 64px) !important;
+  }
+  .song-hero .hero-player-wrap {
+    width: calc(100% - 28px) !important;
+  }
+}

@@ -1844,3 +1844,58 @@ html { scroll-behavior:smooth; }
     animation: none !important;
   }
 }
+
+/* Track-03 reference finish: CodePen shader grain, typography and HUD with the site's own navigation and audio transport. */
+.song-hero { background:#111 !important; }
+.audio-reactive-scene { background:#111; }
+.audio-reactive-scene canvas { display:block; }
+.hero-title-block { top:46% !important; }
+.hero-title-block .hero-kicker {
+  font-family:'Bodoni Moda',Georgia,serif !important;
+  font-size:clamp(12px,1.05vw,16px) !important;
+  letter-spacing:.025em !important;
+  text-transform:none !important;
+  margin-bottom:clamp(22px,3.5vh,42px) !important;
+}
+.track-name-title { font-size:clamp(48px,8vw,116px) !important; line-height:1.28 !important; letter-spacing:-.035em !important; }
+.hero-title-block .hero-artist { margin-top:clamp(18px,3vh,32px) !important; font-size:clamp(12px,1vw,15px) !important; }
+.visualizer-fps {
+  position:absolute !important; top:116px !important; right:clamp(18px,3vw,42px) !important;
+  z-index:39 !important; padding:6px 9px !important; color:rgba(255,255,255,.76) !important;
+  background:rgba(0,0,0,.38) !important; border:1px solid rgba(255,255,255,.12) !important;
+  border-radius:3px !important; font:10px var(--mono) !important; letter-spacing:.06em !important;
+}
+.visualizer-play-button {
+  top:108px !important; left:clamp(18px,3vw,42px) !important; min-width:112px !important; height:40px !important;
+  background:rgba(255,255,255,.12) !important; border-color:rgba(255,255,255,.34) !important;
+  font:11px var(--mono) !important; letter-spacing:.1em !important;
+}
+.open-controls-button {
+  top:108px !important; right:clamp(18px,3vw,42px) !important; width:178px !important;
+  min-width:0 !important; height:40px !important; background:rgba(12,12,12,.68) !important;
+  border-color:rgba(255,255,255,.22) !important; font-size:10px !important;
+}
+.song-hero > .dg.ac {
+  top:156px !important; right:clamp(18px,3vw,42px) !important; width:min(320px,calc(100% - 36px)) !important;
+  max-height:min(62svh,560px) !important; overflow:auto !important; overscroll-behavior:contain;
+  border:1px solid rgba(255,255,255,.15) !important; background:rgba(14,14,14,.96) !important;
+  backdrop-filter:blur(18px);
+}
+.hero-player-wrap { bottom:62px !important; }
+.hero-player { border-color:rgba(255,255,255,.16) !important; background:rgba(12,12,12,.55) !important; backdrop-filter:blur(16px); }
+@media(max-width:760px) {
+  .song-hero { min-height:740px !important; height:max(740px,100svh) !important; }
+  .hero-title-block { top:45% !important; }
+  .track-name-title { font-size:clamp(36px,9.4vw,68px) !important; line-height:1.25 !important; }
+  .hero-title-block .hero-kicker { max-width:90%; margin-left:auto; margin-right:auto; font-size:11px !important; }
+  .visualizer-play-button { top:82px !important; left:12px !important; min-width:92px !important; height:36px !important; font-size:9px !important; }
+  .open-controls-button { top:82px !important; right:12px !important; width:146px !important; height:36px !important; font-size:8px !important; }
+  .visualizer-fps { top:128px !important; right:12px !important; font-size:9px !important; }
+  .song-hero > .dg.ac { top:124px !important; right:12px !important; width:min(300px,calc(100vw - 24px)) !important; max-height:min(58svh,480px) !important; }
+  .hero-player-wrap { bottom:54px !important; width:calc(100% - 28px) !important; }
+}
+@media(max-width:390px) {
+  .track-name-title { font-size:clamp(32px,9vw,48px) !important; }
+  .visualizer-play-button { min-width:82px !important; padding:0 9px !important; }
+  .open-controls-button { width:132px !important; }
+}

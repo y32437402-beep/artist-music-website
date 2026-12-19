@@ -1679,3 +1679,116 @@ body { font-family: var(--font-body); background: var(--ground-deep); }
   .music-reference-layout .album-cover { width:100%; }
   .music-reference-layout .music-swiper { touch-action:pan-y; }
 }
+
+
+/* Track page: restore natural document scrolling and match the CodePen composition. */
+.song-page { overflow:visible !important; }
+.song-hero {
+  min-height:100svh !important;
+  height:max(760px,100svh);
+  overflow:hidden;
+  background:#111;
+}
+.audio-reactive-scene { z-index:1 !important; }
+.audio-reactive-scene canvas { pointer-events:none !important; }
+.hero-shade {
+  z-index:2 !important;
+  background:linear-gradient(180deg,rgba(0,0,0,.36),rgba(0,0,0,.05) 38%,rgba(0,0,0,.12) 68%,rgba(0,0,0,.68)) !important;
+}
+.hero-title-block {
+  z-index:5 !important;
+  top:47% !important;
+  width:min(92%,1180px) !important;
+}
+.hero-title-block .hero-kicker {
+  font-family:'Bodoni Moda',serif !important;
+  font-size:clamp(13px,1.1vw,17px) !important;
+  font-weight:400 !important;
+  letter-spacing:.04em !important;
+  text-transform:none !important;
+  margin-bottom:clamp(20px,3vh,38px) !important;
+  color:rgba(255,255,255,.78) !important;
+}
+.track-name-title {
+  font-family:'Boldonse',sans-serif !important;
+  font-size:clamp(44px,8.2vw,122px) !important;
+  font-weight:400 !important;
+  line-height:1.22 !important;
+  letter-spacing:-.045em !important;
+  text-transform:uppercase !important;
+  text-shadow:0 8px 45px rgba(0,0,0,.38) !important;
+}
+.hero-title-block .hero-artist {
+  font-family:'Bodoni Moda',serif !important;
+  font-size:clamp(13px,1.05vw,16px) !important;
+  font-style:italic !important;
+  letter-spacing:.01em !important;
+  margin-top:clamp(18px,3vh,34px) !important;
+  color:rgba(255,255,255,.68) !important;
+}
+.visualizer-play-button {
+  position:absolute !important;
+  top:92px !important;
+  left:clamp(18px,3vw,42px) !important;
+  z-index:38 !important;
+  min-width:100px !important;
+  height:38px !important;
+  padding:0 15px !important;
+  border:1px solid rgba(255,255,255,.36) !important;
+  border-radius:4px !important;
+  color:#f4f0eb !important;
+  background:rgba(255,255,255,.13) !important;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  font:10px var(--mono) !important;
+  letter-spacing:.12em !important;
+  cursor:pointer !important;
+  transition:background .25s ease,border-color .25s ease,transform .25s ease !important;
+}
+.visualizer-play-button:hover {
+  background:rgba(255,255,255,.24) !important;
+  border-color:rgba(255,255,255,.7) !important;
+  transform:translateY(-1px);
+}
+.open-controls-button { top:18px !important; right:20px !important; }
+.song-hero > .dg.ac {
+  position:absolute !important;
+  top:88px !important;
+  right:20px !important;
+  left:auto !important;
+  z-index:41 !important;
+  max-height:calc(100% - 112px) !important;
+  overflow:auto !important;
+}
+.hero-player-wrap { bottom:72px !important; z-index:6 !important; }
+.back-to-music-button { z-index:7 !important; }
+.hero-bottom-note { z-index:6 !important; }
+.song-lower-content { position:relative; z-index:2; }
+@media(max-width:900px) {
+  .song-hero { height:max(720px,100svh); }
+  .visualizer-play-button { top:80px !important; left:14px !important; height:36px !important; min-width:88px !important; }
+  .open-controls-button { top:78px !important; right:14px !important; }
+  .song-hero > .dg.ac { top:124px !important; right:14px !important; max-height:calc(100% - 140px) !important; }
+  .hero-title-block { top:46% !important; width:calc(100% - 34px) !important; }
+  .track-name-title { font-size:clamp(38px,10vw,76px) !important; }
+  .hero-player-wrap { bottom:70px !important; }
+}
+@media(max-width:520px) {
+  .song-hero { height:max(700px,100svh); min-height:700px !important; }
+  .song-hero > .site-header { width:calc(100% - 24px) !important; left:12px !important; right:12px !important; }
+  .song-hero > .site-header .main-nav { gap:8px !important; }
+  .song-hero > .site-header .main-nav a { font-size:7px !important; }
+  .visualizer-play-button { top:82px !important; left:12px !important; }
+  .open-controls-button { top:82px !important; right:12px !important; width:138px !important; height:36px !important; }
+  .song-hero > .dg.ac { top:126px !important; right:12px !important; width:min(300px,calc(100% - 24px)) !important; max-height:calc(100% - 140px) !important; }
+  .hero-title-block { top:45% !important; }
+  .track-name-title { font-size:clamp(34px,9.5vw,58px) !important; line-height:1.25 !important; }
+  .hero-player-wrap { bottom:56px !important; width:calc(100% - 26px) !important; }
+  .hero-player { gap:9px !important; padding:10px !important; }
+  .hero-bottom-note { display:flex !important; bottom:15px !important; font-size:7px !important; }
+  .back-to-music-button { bottom:18px !important; }
+}
+/* Keep the page scroll native and fluid on touch screens. */
+html { scroll-behavior:smooth; }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+.music-reference-layout .album-cover { scroll-margin-top:24px; }
